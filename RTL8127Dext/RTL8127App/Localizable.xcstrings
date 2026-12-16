@@ -41,7 +41,7 @@
         }
       }
     },
-    "%lld Gbit/s" : {
+    "%@ Gbit/s" : {
       "shouldTranslate" : false
     },
     "%lld Mbit/s" : {

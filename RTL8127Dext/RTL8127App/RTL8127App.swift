@@ -841,10 +841,16 @@ struct StatusRow<Detail: View>: View {
     let icon: String
     let color: Color
     let title: LocalizedStringKey
+    let titleSuffix: LocalizedStringKey?
     let detail: Detail
 
-    init(icon: String, color: Color, title: LocalizedStringKey, @ViewBuilder detail: () -> Detail) {
-        self.icon = icon; self.color = color; self.title = title; self.detail = detail()
+    init(icon: String, color: Color, title: LocalizedStringKey, titleSuffix: LocalizedStringKey? = nil,
+         @ViewBuilder detail: () -> Detail) {
+        self.icon = icon
+        self.color = color
+        self.title = title
+        self.titleSuffix = titleSuffix
+        self.detail = detail()
     }
 
     var body: some View {
@@ -854,7 +860,15 @@ struct StatusRow<Detail: View>: View {
                 .foregroundStyle(color)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(title)
+                    if let titleSuffix {
+                        Text(verbatim: "-").accessibilityHidden(true)
+                        Text(titleSuffix)
+                    }
+                }
+                .font(.headline)
+                .accessibilityElement(children: .combine)
                 detail
             }
             Spacer(minLength: 0)
@@ -1084,17 +1098,14 @@ struct ContentView: View {
     @ViewBuilder private var linkRow: some View {
         if let card = manager.selectedCard {
             let up = card.linkUp
+            let speed = up == true ? card.speedMbps : nil
             StatusRow(icon: up == false ? "network.slash" : "network",
                       color: up == true ? .green : (up == false ? .orange : .secondary),
-                      title: up == true ? "Link up" : (up == false ? "No link" : "Network")) {
+                      title: up == true ? "Link up" : (up == false ? "No link" : "Network"),
+                      titleSuffix: speed.map(speedText)) {
                 VStack(alignment: .leading, spacing: 4) {
-                    let speed = up == true ? card.speedMbps : nil
-                    if speed != nil || card.mtu != nil {
-                        HStack(spacing: 8) {
-                            if let speed { Text(speedText(speed)) }
-                            if let mtu = card.mtu { Text("MTU \(String(mtu))").textSelection(.enabled) }
-                        }
-                        .bold()
+                    if let mtu = card.mtu {
+                        Text("MTU \(String(mtu))").bold()
                     }
                     if card.interface != nil || card.macAddress != nil || card.ipv4 != nil {
                         ViewThatFits(in: .horizontal) {
@@ -1149,7 +1160,9 @@ struct ContentView: View {
     }
 
     private func speedText(_ mbps: Int) -> LocalizedStringKey {
-        mbps >= 1000 ? "\(mbps / 1000) Gbit/s" : "\(mbps) Mbit/s"
+        guard mbps >= 1000 else { return "\(mbps) Mbit/s" }
+        let gbps = (Double(mbps) / 1000).formatted(.number.precision(.fractionLength(0...3)))
+        return "\(gbps) Gbit/s"
     }
 }
 
