@@ -847,6 +847,46 @@
         }
       }
     },
+    "Driver not installed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treiber nicht installiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlador sin instalar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilote non installé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driver non installato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバがインストールされていません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驱动程序未安装"
+          }
+        }
+      }
+    },
     "Edit" : {
       "localizations" : {
         "de" : {
@@ -2607,42 +2647,42 @@
         }
       }
     },
-    "This removes the driver and moves this app to the Trash. On macOS 27 and later the card keeps working with the macOS driver." : {
+    "This removes the driver and moves this app to the Trash." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Treiber wird entfernt und diese App in den Papierkorb gelegt. Ab macOS 27 funktioniert die Karte weiter mit dem Treiber von macOS."
+            "value" : "Dadurch wird der Treiber entfernt und diese App in den Papierkorb verschoben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se elimina el controlador y esta app se mueve a la Papelera. En macOS 27 o posterior, la tarjeta sigue funcionando con el controlador de macOS."
+            "value" : "Esto elimina el controlador y mueve esta app a la papelera."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le pilote est retiré et cette app est placée dans la Corbeille. Sur macOS 27 et ultérieur, la carte continue de fonctionner avec le pilote de macOS."
+            "value" : "Cela supprime le pilote et place cette app dans la Corbeille."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il driver viene rimosso e questa app spostata nel Cestino. Su macOS 27 e successivi la scheda continua a funzionare con il driver di macOS."
+            "value" : "Questa operazione rimuove il driver e sposta l’app nel Cestino."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ドライバを削除し、このアプリをゴミ箱に移動します。macOS 27 以降では、カードは macOS 標準のドライバで引き続き動作します。"
+            "value" : "ドライバを削除し、このアプリをゴミ箱に移動します。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将移除驱动并把此应用移到废纸篓。在 macOS 27 及更高版本上，网卡将继续使用 macOS 自带的驱动工作。"
+            "value" : "这会移除驱动程序，并将此 App 移到废纸篓。"
           }
         }
       }

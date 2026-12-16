@@ -28,11 +28,7 @@ enum DriverState: Equatable {
     case enabled
     case rebootRequired
     case failed(String)
-    /// macOS 27+: Apple ships its own Realtek driver and this one is
-    /// already installed (upgrade from macOS 26): ask which one to keep.
-    case choiceNeeded
-    /// macOS 27+: the user chose Apple's driver; ours is not installed.
-    case systemDriver
+    case notInstalled
 }
 
 /// What the user decided on a macOS that has Apple's Realtek driver.
@@ -230,6 +226,9 @@ struct CardInfo: Identifiable, Equatable {
     var usesOurDriver: Bool { driver == "RTL8127Driver" }
     /// Attached to a driver shipped by Apple (macOS 27+: AppleEthernetRL).
     var usesAppleDriver: Bool { driver?.hasPrefix("AppleEthernet") == true }
+
+    // AppleEthernetRL advertises IOPCIMatch 0x812410ec&0xfffcffff.
+    var matchesAppleDriver: Bool { vendorID == 0x10ec && (0x8124...0x8127).contains(deviceID) }
 }
 
 enum Hardware {
@@ -539,14 +538,20 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     private var interactiveSessionStarted = false
     private static let modeKey = "driverMode"
 
-    /// macOS 27 ships AppleEthernetRL, an in-kernel driver for the Realtek
-    /// RTL8125/8126/8127 (PCI 10ec:8124-8127). When it is there, this
-    /// driver is only needed for jumbo frames, so the app leaves the card to
-    /// macOS unless the user asks otherwise.
+    /// macOS 27 ships AppleEthernetRL, an in-kernel driver for some Realtek cards.
     static let appleDriverPath = "/System/Library/Extensions/IONetworkingFamily.kext/Contents/PlugIns/AppleEthernetRL.kext"
     var hasAppleDriver: Bool {
         ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 &&
         FileManager.default.fileExists(atPath: Self.appleDriverPath)
+    }
+
+    // The extension is installed or removed for all cards at once.
+    var canUseSystemDriver: Bool {
+        hasAppleDriver && !cards.isEmpty && cards.allSatisfy(\.matchesAppleDriver)
+    }
+
+    var shouldOfferDriverChoice: Bool {
+        state == .enabled && mode == nil && canUseSystemDriver
     }
 
     var mode: DriverMode? {
@@ -620,8 +625,9 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
 
     /// macOS 27+: keep Apple's driver. Removes ours if it is installed.
     func chooseSystemDriver(installed: Bool) {
+        guard canUseSystemDriver else { return }
         mode = .system
-        if installed { deactivate() } else { state = .systemDriver }
+        if installed { deactivate() } else { state = .notInstalled }
     }
 
     /// macOS 27+: install this driver.
@@ -774,12 +780,10 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         let installed = properties.contains { $0.isEnabled && !$0.isUninstalling }
         if !hasAppleDriver {
             activate()
-        } else if installed {
-            // Upgraded from macOS 26 (or chose jumbo earlier and reset):
-            // ask, unless the user already picked the system driver.
-            if mode == .system { deactivate() } else { state = .choiceNeeded }
+        } else if installed && mode == .system && canUseSystemDriver {
+            deactivate()
         } else {
-            state = .systemDriver
+            state = installed ? .enabled : .notInstalled
         }
     }
 
@@ -804,12 +808,12 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         let removed = (state == .removing)
         switch result {
         case .completed:
-            state = removed ? (hasAppleDriver ? .systemDriver : .checking) : .enabled
+            state = removed ? (hasAppleDriver ? .notInstalled : .checking) : .enabled
             if removed && !hasAppleDriver { queryProperties() }
         case .willCompleteAfterReboot:
             state = .rebootRequired
         @unknown default:
-            state = removed ? .systemDriver : .enabled
+            state = removed ? .notInstalled : .enabled
         }
         refreshHardware()
     }
@@ -829,7 +833,7 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
            ns.code == OSSystemExtensionError.extensionNotFound.rawValue,
            hasAppleDriver {
             // Deactivating something that is not installed: nothing to do.
-            state = .systemDriver
+            state = .notInstalled
             return
         }
         state = .failed(error.localizedDescription)
@@ -948,11 +952,11 @@ struct ContentView: View {
         .frame(minWidth: 660, minHeight: 390)
         .confirmationDialog("Uninstall the RTL8127 driver?", isPresented: $confirmUninstall, titleVisibility: .visible) {
             Button("Uninstall", role: .destructive) {
-                manager.uninstallCompletely(installed: manager.state != .systemDriver)
+                manager.uninstallCompletely(installed: manager.state != .notInstalled)
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This removes the driver and moves this app to the Trash. On macOS 27 and later the card keeps working with the macOS driver.")
+            Text("This removes the driver and moves this app to the Trash.")
         }
     }
 
@@ -967,11 +971,11 @@ struct ContentView: View {
     private var appActions: some View {
         HStack {
             Spacer()
-            if manager.state == .enabled {
+            if manager.state == .enabled && !manager.shouldOfferDriverChoice {
                 Button("Remove driver…") { manager.deactivate() }
                     .font(.footnote)
             }
-            if manager.state == .enabled || manager.state == .systemDriver || manager.state == .choiceNeeded {
+            if manager.state == .enabled || manager.state == .notInstalled {
                 Button("Uninstall completely…") { confirmUninstall = true }
                     .font(.footnote)
             }
@@ -1002,22 +1006,19 @@ struct ContentView: View {
                 HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Removing…") }
                     .foregroundStyle(.secondary)
             }
-        case .choiceNeeded:
-            StatusRow(icon: "questionmark.circle.fill", color: .orange, title: "macOS includes a driver for this card") {
-                Text("macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver. The app can remind you at login. Which driver do you want to use?")
-                HStack {
-                    Button("Use the macOS driver") { manager.chooseSystemDriver(installed: true) }
-                        .buttonStyle(.borderedProminent)
-                    Button("Use this driver") { manager.chooseOurDriver() }
+        case .notInstalled:
+            if manager.canUseSystemDriver && manager.cards.allSatisfy(\.usesAppleDriver) {
+                StatusRow(icon: "checkmark.circle.fill", color: .green, title: "Using the macOS driver") {
+                    Text("This driver is not installed; macOS drives the card itself. Install it for jumbo frames (MTU up to 9000) or if the macOS driver gives you trouble.")
+                        .foregroundStyle(.secondary)
+                    Button("Use this driver instead…") { manager.chooseOurDriver() }
+                        .padding(.top, 4)
                 }
-                .padding(.top, 4)
-            }
-        case .systemDriver:
-            StatusRow(icon: "checkmark.circle.fill", color: .green, title: "Using the macOS driver") {
-                Text("This driver is not installed; macOS drives the card itself. Install it for jumbo frames (MTU up to 9000) or if the macOS driver gives you trouble.")
-                    .foregroundStyle(.secondary)
-                Button("Use this driver instead…") { manager.chooseOurDriver() }
-                    .padding(.top, 4)
+            } else {
+                StatusRow(icon: "circle.dotted", color: .secondary, title: "Driver not installed") {
+                    Button("Use this driver") { manager.chooseOurDriver() }
+                        .buttonStyle(.borderedProminent)
+                }
             }
         case .waitingForApproval:
             StatusRow(icon: "exclamationmark.circle.fill", color: .orange, title: "Driver needs your approval") {
@@ -1027,16 +1028,28 @@ struct ContentView: View {
                     .padding(.top, 4)
             }
         case .enabled:
-            StatusRow(icon: "checkmark.circle.fill", color: .green, title: "Driver installed") {
-                if manager.cards.isEmpty {
-                    Text("Connect a compatible adapter to view its status.")
-                        .foregroundStyle(.secondary)
-                } else if manager.hasAppleDriver {
-                    Text("The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver.")
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text("Loads automatically whenever a supported card is connected.")
-                        .foregroundStyle(.secondary)
+            if manager.shouldOfferDriverChoice {
+                StatusRow(icon: "questionmark.circle.fill", color: .orange, title: "macOS includes a driver for this card") {
+                    Text("macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver. The app can remind you at login. Which driver do you want to use?")
+                    HStack {
+                        Button("Use the macOS driver") { manager.chooseSystemDriver(installed: true) }
+                            .buttonStyle(.borderedProminent)
+                        Button("Use this driver") { manager.chooseOurDriver() }
+                    }
+                    .padding(.top, 4)
+                }
+            } else {
+                StatusRow(icon: "checkmark.circle.fill", color: .green, title: "Driver installed") {
+                    if manager.cards.isEmpty {
+                        Text("Connect a compatible adapter to view its status.")
+                            .foregroundStyle(.secondary)
+                    } else if manager.canUseSystemDriver {
+                        Text("The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("Loads automatically whenever a supported card is connected.")
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         case .rebootRequired:
@@ -1048,8 +1061,7 @@ struct ContentView: View {
                 Text(message).font(.footnote.monospaced())
                 HStack {
                     Button("Try again") { manager.activate() }
-                    if manager.hasAppleDriver {
-                        // Always leave a way back to Apple's driver.
+                    if manager.canUseSystemDriver {
                         Button("Use the macOS driver") { manager.chooseSystemDriver(installed: true) }
                     }
                 }
@@ -1072,7 +1084,7 @@ struct ContentView: View {
                 } else if card.usesAppleDriver {
                     Text("Connected via \(card.location), handled by the macOS driver.")
                         .foregroundStyle(.secondary)
-                } else if attached && manager.state == .systemDriver {
+                } else if card.usesOurDriver && manager.state == .notInstalled && manager.canUseSystemDriver {
                     Text("Connected via \(card.location), still attached to this driver. Unplug and replug the card so macOS takes it over.")
                         .foregroundStyle(.secondary)
                 } else if attached {
