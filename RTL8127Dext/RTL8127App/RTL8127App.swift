@@ -184,12 +184,16 @@ struct NetworkService: Equatable {
 struct CardInfo: Identifiable, Equatable {
     let id: String          // PCI registry path, qualified by vendor and device ID
     var model: String
-    var deviceID: UInt16
+    let vendorID: UInt16
+    let deviceID: UInt16
+    let pciAddress: String?
+    let pciPath: String
     var location: String      // "Thunderbolt" or "PCIe"
     var driver: String?       // kernel-side driver class attached to the device
     var interface: String?    // en10
     var linkUp: Bool?
     var speedMbps: Int?
+    var macAddress: String?
     var ipv4: String?
     var networkService: NetworkService?
 
@@ -248,12 +252,17 @@ enum Hardware {
 
             guard let path = IORegistryEntryCopyPath(dev, kIOServicePlane) else { continue }
             let location = path.takeRetainedValue() as String
+            let pciAddress = pciLocation(of: dev).map {
+                String(format: "%02x:%02x.%x", Int($0.bus), Int($0.device), Int($0.function))
+            }
             var info = CardInfo(id: "pci:\(vendor):\(devID):\(location)",
-                                model: model, deviceID: devID, location: "PCIe")
+                                model: model, vendorID: vendor, deviceID: devID,
+                                pciAddress: pciAddress, pciPath: pciPath(from: dev) ?? location,
+                                location: "PCIe")
             if property(dev, "IOPCITunnelled") as? Bool == true { info.location = "Thunderbolt" }
             walk(dev, into: &info)
             if let ifname = info.interface {
-                info.ipv4 = ipv4Address(of: ifname)
+                (info.macAddress, info.ipv4) = addresses(of: ifname)
                 info.networkService = services[ifname]
             }
             cards.append(info)
@@ -262,6 +271,35 @@ enum Hardware {
             let order = $0.displayName.localizedStandardCompare($1.displayName)
             return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
         }
+    }
+
+    private static func pciLocation(of entry: io_registry_entry_t) -> (bus: UInt8, device: UInt8, function: UInt8)? {
+        guard let debug = property(entry, "pcidebug") as? String else { return nil }
+        // Bridge entries can append a secondary/subordinate bus range in parentheses.
+        let components = debug.prefix(while: { $0 != "(" }).split(separator: ":")
+        guard components.count == 3,
+              let bus = UInt8(components[0]),
+              let device = UInt8(components[1]), device < 32,
+              let function = UInt8(components[2]), function < 8 else { return nil }
+        return (bus, device, function)
+    }
+
+    private static func pciPath(from device: io_registry_entry_t) -> String? {
+        var nodes: [String] = []
+        var entry = device
+        IOObjectRetain(entry)
+        defer { IOObjectRelease(entry) }
+        while true {
+            if IOObjectConformsTo(entry, "IOPCIDevice") != 0 {
+                guard let address = pciLocation(of: entry) else { return nil }
+                nodes.append(String(format: "Pci(0x%x,0x%x)", Int(address.device), Int(address.function)))
+            }
+            var parent: io_registry_entry_t = 0
+            guard IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent) == KERN_SUCCESS else { break }
+            IOObjectRelease(entry)
+            entry = parent
+        }
+        return nodes.reversed().joined(separator: "/")
     }
 
     private static func networkServices() -> [String: NetworkService] {
@@ -318,23 +356,47 @@ enum Hardware {
         }
     }
 
-    private static func ipv4Address(of ifname: String) -> String? {
+    private static func addresses(of ifname: String) -> (mac: String?, ipv4: String?) {
         var list: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&list) == 0, let first = list else { return nil }
+        guard getifaddrs(&list) == 0, let first = list else { return (nil, nil) }
         defer { freeifaddrs(list) }
-        var p: UnsafeMutablePointer<ifaddrs>? = first
-        while let cur = p {
-            defer { p = cur.pointee.ifa_next }
-            guard String(cString: cur.pointee.ifa_name) == ifname,
-                  let addr = cur.pointee.ifa_addr,
-                  addr.pointee.sa_family == UInt8(AF_INET) else { continue }
-            var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-            if getnameinfo(addr, socklen_t(addr.pointee.sa_len), &host, socklen_t(host.count),
-                           nil, 0, NI_NUMERICHOST) == 0 {
-                return String(cString: host)
+        var mac: String?
+        var ipv4: String?
+        var next: UnsafeMutablePointer<ifaddrs>? = first
+        while let entry = next, mac == nil || ipv4 == nil {
+            defer { next = entry.pointee.ifa_next }
+            guard String(cString: entry.pointee.ifa_name) == ifname,
+                  let address = entry.pointee.ifa_addr else { continue }
+
+            switch Int32(address.pointee.sa_family) {
+            case AF_LINK where mac == nil:
+                mac = macAddress(from: address)
+            case AF_INET where ipv4 == nil:
+                var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+                if getnameinfo(address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count),
+                               nil, 0, NI_NUMERICHOST) == 0 {
+                    ipv4 = String(cString: host)
+                }
+            default:
+                break
             }
         }
-        return nil
+        return (mac, ipv4)
+    }
+
+    private static func macAddress(from address: UnsafePointer<sockaddr>) -> String? {
+        let length = Int(address.pointee.sa_len)
+        guard let dataOffset = MemoryLayout<sockaddr_dl>.offset(of: \.sdl_data),
+              let nameLengthOffset = MemoryLayout<sockaddr_dl>.offset(of: \.sdl_nlen),
+              let addressLengthOffset = MemoryLayout<sockaddr_dl>.offset(of: \.sdl_alen),
+              length >= dataOffset else { return nil }
+        // sockaddr_dl stores the interface name immediately before its link address.
+        let raw = UnsafeRawPointer(address)
+        let offset = dataOffset + Int(raw.load(fromByteOffset: nameLengthOffset, as: UInt8.self))
+        let size = Int(raw.load(fromByteOffset: addressLengthOffset, as: UInt8.self))
+        guard size == 6, offset + size <= length else { return nil }
+        let bytes = UnsafeRawBufferPointer(start: raw.advanced(by: offset), count: size)
+        return bytes.map { String(format: "%02x", Int($0)) }.joined(separator: ":")
     }
 }
 
@@ -865,6 +927,7 @@ struct ContentView: View {
                     Text("Connected via \(card.location). Finish the driver installation above.")
                         .foregroundStyle(.secondary)
                 }
+                CardDetails(card: card).id(card.id)
             }
         } else {
             StatusRow(icon: "circle.dotted", color: .secondary, title: "Interface unavailable") {
@@ -876,33 +939,84 @@ struct ContentView: View {
 
     // Step 3: the network link.
     @ViewBuilder private var linkRow: some View {
-        if let card = manager.selectedCard, let up = card.linkUp, card.driver != nil {
-            StatusRow(icon: up ? "network" : "network.slash",
-                      color: up ? .green : .orange,
-                      title: up ? "Link up" : "No link") {
-                if up {
-                    HStack(spacing: 6) {
-                        if let mbps = card.speedMbps { Text(speedText(mbps)).bold() }
-                        if let name = card.interface { Text("· \(name)") }
-                        if let ip = card.ipv4 { Text("· \(ip)") }
-                    }
-                    .foregroundStyle(.secondary)
+        if let card = manager.selectedCard {
+            let up = card.linkUp
+            StatusRow(icon: up == false ? "network.slash" : "network",
+                      color: up == true ? .green : (up == false ? .orange : .secondary),
+                      title: up == true ? "Link up" : (up == false ? "No link" : "Network")) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { linkFields(card, showSpeed: up == true) }
+                    VStack(alignment: .leading, spacing: 4) { linkFields(card, showSpeed: up == true) }
+                }
+                .foregroundStyle(.secondary)
+
+                if up == true {
                     Text("Configure it like any Ethernet port in System Settings › Network.")
                         .font(.footnote).foregroundStyle(.secondary)
-                } else {
+                } else if up == false {
                     Text("Check the cable, the SFP+ module or DAC, and the switch port.")
                         .foregroundStyle(.secondary)
+                } else {
+                    Text("Link status appears once a driver is attached to a card.")
+                        .foregroundStyle(.secondary)
                 }
-            }
-        } else {
-            StatusRow(icon: "network", color: .secondary, title: "Network") {
-                Text("Link status appears once a driver is attached to a card.")
-                    .foregroundStyle(.secondary)
             }
         }
     }
 
+    @ViewBuilder private func linkFields(_ card: CardInfo, showSpeed: Bool) -> some View {
+        if showSpeed, let mbps = card.speedMbps { Text(speedText(mbps)).bold() }
+        if let name = card.interface { Text(name).textSelection(.enabled) }
+        if let mac = card.macAddress { Text(mac).monospaced().textSelection(.enabled) }
+        if let ip = card.ipv4 { Text(ip).monospaced().textSelection(.enabled) }
+    }
+
     private func speedText(_ mbps: Int) -> LocalizedStringKey {
         mbps >= 1000 ? "\(mbps / 1000) Gbit/s" : "\(mbps) Mbit/s"
+    }
+}
+
+
+private struct CardDetails: View {
+    let card: CardInfo
+    @State private var showLongPath = false
+
+    var body: some View {
+        DisclosureGroup("Details") {
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
+                GridRow {
+                    Text("Vendor ID")
+                    Text(String(format: "0x%04x", Int(card.vendorID))).monospaced().textSelection(.enabled)
+                }
+                GridRow {
+                    Text("Device ID")
+                    Text(String(format: "0x%04x", Int(card.deviceID))).monospaced().textSelection(.enabled)
+                }
+                GridRow(alignment: .firstTextBaseline) {
+                    Text("Device Path")
+                    if let address = card.pciAddress {
+                        Button {
+                            showLongPath.toggle()
+                        } label: {
+                            Text(showLongPath ? card.pciPath : address)
+                                .monospaced()
+                                .foregroundStyle(Color.accentColor)
+                        }
+                        .buttonStyle(.plain)
+                        .help(showLongPath ? "Show PCI bus address" : "Show full PCI path")
+                    } else {
+                        Text(card.pciPath).monospaced().textSelection(.enabled)
+                    }
+                }
+                if let driver = card.driver {
+                    GridRow {
+                        Text("Driver")
+                        Text(driver).monospaced().textSelection(.enabled)
+                    }
+                }
+            }
+            .padding(.top, 4)
+        }
+        .font(.footnote)
     }
 }
