@@ -792,6 +792,7 @@ struct ContentView: View {
                     Divider()
                     appActions
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(24)
             }
             .navigationTitle("RTL8127 10GbE Driver")
@@ -1007,14 +1008,13 @@ private struct CardDetails: View {
                         Button {
                             showLongPath.toggle()
                         } label: {
-                            Text(showLongPath ? card.pciPath : address)
-                                .monospaced()
+                            pathText(showLongPath ? card.pciPath : address)
                                 .foregroundStyle(Color.accentColor)
                         }
                         .buttonStyle(.plain)
                         .help(showLongPath ? "Show PCI bus address" : "Show full PCI path")
                     } else {
-                        Text(card.pciPath).monospaced().textSelection(.enabled)
+                        pathText(card.pciPath).textSelection(.enabled)
                     }
                 }
                 if let driver = card.driver {
@@ -1024,8 +1024,18 @@ private struct CardDetails: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 4)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .font(.footnote)
+    }
+
+    private func pathText(_ path: String) -> some View {
+        Text(path)
+            .monospaced()
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
