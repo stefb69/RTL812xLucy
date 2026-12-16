@@ -161,6 +161,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         appItem.submenu = makeAppMenu()
         mainMenu.addItem(appItem)
 
+        let editItem = NSMenuItem()
+        let editMenu = NSMenu(title: String(localized: "Edit"))
+        editMenu.addItem(withTitle: String(localized: "Copy"),
+                         action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: String(localized: "Select All"),
+                         action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editItem.submenu = editMenu
+        mainMenu.addItem(editItem)
+
         let windowItem = NSMenuItem()
         let windowMenu = NSMenu(title: String(localized: "Window"))
         windowMenu.addItem(withTitle: String(localized: "Close"),
@@ -187,7 +196,9 @@ struct CardInfo: Identifiable, Equatable {
     let vendorID: UInt16
     let deviceID: UInt16
     let pciAddress: String?
-    let pciPath: String
+    let pciPath: String?
+    let registryPath: String
+    let namedPCIPath: String?
     var location: String      // "Thunderbolt" or "PCIe"
     var driver: String?       // kernel-side driver class attached to the device
     var interface: String?    // en10
@@ -255,10 +266,11 @@ enum Hardware {
             let pciAddress = pciLocation(of: dev).map {
                 String(format: "%02x:%02x.%x", Int($0.bus), Int($0.device), Int($0.function))
             }
+            let paths = pciPaths(from: dev)
             var info = CardInfo(id: "pci:\(vendor):\(devID):\(location)",
                                 model: model, vendorID: vendor, deviceID: devID,
-                                pciAddress: pciAddress, pciPath: pciPath(from: dev) ?? location,
-                                location: "PCIe")
+                                pciAddress: pciAddress, pciPath: paths.uefi, registryPath: location,
+                                namedPCIPath: paths.named, location: "PCIe")
             if property(dev, "IOPCITunnelled") as? Bool == true { info.location = "Thunderbolt" }
             walk(dev, into: &info)
             if let ifname = info.interface {
@@ -284,22 +296,49 @@ enum Hardware {
         return (bus, device, function)
     }
 
-    private static func pciPath(from device: io_registry_entry_t) -> String? {
-        var nodes: [String] = []
+    private static func pciPaths(from device: io_registry_entry_t) -> (uefi: String?, named: String?) {
+        var uefiNodes: [String] = []
+        var namedNodes: [String] = []
+        var acpiRoot: String?
+        var nodeCount = 0
         var entry = device
         IOObjectRetain(entry)
         defer { IOObjectRelease(entry) }
+
         while true {
             if IOObjectConformsTo(entry, "IOPCIDevice") != 0 {
-                guard let address = pciLocation(of: entry) else { return nil }
-                nodes.append(String(format: "Pci(0x%x,0x%x)", Int(address.device), Int(address.function)))
+                nodeCount += 1
+                if let address = pciLocation(of: entry) {
+                    uefiNodes.append(String(format: "Pci(0x%x,0x%x)", Int(address.device), Int(address.function)))
+                }
+                var location = [CChar](repeating: 0, count: MemoryLayout<io_name_t>.size)
+                if let name = registryName(of: entry),
+                   IORegistryEntryGetLocationInPlane(entry, kIOServicePlane, &location) == KERN_SUCCESS,
+                   location[0] != 0 {
+                    namedNodes.append("\(name)@\(String(cString: location).uppercased())")
+                }
+            } else if acpiRoot == nil, IOObjectConformsTo(entry, "IOACPIPlatformDevice") != 0,
+                      let name = registryName(of: entry) {
+                let uid = property(entry, "_UID")
+                let number = (uid as? NSNumber)?.uint32Value ?? (uid as? String).flatMap { UInt32($0) } ?? 0
+                acpiRoot = "/\(name)@\(number)/"
             }
+
             var parent: io_registry_entry_t = 0
             guard IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent) == KERN_SUCCESS else { break }
             IOObjectRelease(entry)
             entry = parent
         }
-        return nodes.reversed().joined(separator: "/")
+
+        let uefi = uefiNodes.count == nodeCount ? uefiNodes.reversed().joined(separator: "/") : nil
+        let named = namedNodes.count == nodeCount ? (acpiRoot ?? "") + namedNodes.reversed().joined(separator: "/") : nil
+        return (uefi, named)
+    }
+
+    private static func registryName(of entry: io_registry_entry_t) -> String? {
+        var name = [CChar](repeating: 0, count: MemoryLayout<io_name_t>.size)
+        guard IORegistryEntryGetName(entry, &name) == KERN_SUCCESS else { return nil }
+        return String(cString: name)
     }
 
     private static func networkServices() -> [String: NetworkService] {
@@ -989,7 +1028,29 @@ struct ContentView: View {
 
 private struct CardDetails: View {
     let card: CardInfo
-    @State private var showLongPath = false
+    @State private var pathFormat: PathFormat = .address
+
+    private enum PathFormat: CaseIterable, Hashable {
+        case address, pci, registry, named
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .address: "PCI Bus Address"
+            case .pci: "PCI Path"
+            case .registry: "IORegistry Path"
+            case .named: "Named PCI Path"
+            }
+        }
+    }
+
+    private func path(for format: PathFormat) -> String? {
+        switch format {
+        case .address: card.pciAddress
+        case .pci: card.pciPath
+        case .registry: card.registryPath
+        case .named: card.namedPCIPath
+        }
+    }
 
     var body: some View {
         DisclosureGroup("Details") {
@@ -1004,18 +1065,7 @@ private struct CardDetails: View {
                 }
                 GridRow(alignment: .firstTextBaseline) {
                     Text("Device Path")
-                    if let address = card.pciAddress {
-                        Button {
-                            showLongPath.toggle()
-                        } label: {
-                            pathText(showLongPath ? card.pciPath : address)
-                                .foregroundStyle(Color.accentColor)
-                        }
-                        .buttonStyle(.plain)
-                        .help(showLongPath ? "Show PCI bus address" : "Show full PCI path")
-                    } else {
-                        pathText(card.pciPath).textSelection(.enabled)
-                    }
+                    devicePath
                 }
                 if let driver = card.driver {
                     GridRow {
@@ -1029,6 +1079,30 @@ private struct CardDetails: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .font(.footnote)
+    }
+
+    private var devicePath: some View {
+        let formats = PathFormat.allCases.filter { path(for: $0) != nil }
+        let currentFormat = formats.contains(pathFormat) ? pathFormat : formats[0]
+        return VStack(alignment: .leading, spacing: 4) {
+            pathText(path(for: currentFormat) ?? card.registryPath)
+                .textSelection(.enabled)
+            if formats.count > 1 {
+                Picker("Path Format", selection: Binding(
+                    get: { currentFormat },
+                    set: { pathFormat = $0 }
+                )) {
+                    ForEach(formats, id: \.self) { format in
+                        Text(format.title).tag(format)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .controlSize(.small)
+                .fixedSize()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func pathText(_ path: String) -> some View {
