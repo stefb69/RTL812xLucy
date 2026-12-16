@@ -419,14 +419,11 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         didSet { UserDefaults.standard.set(selectedCardID, forKey: "selectedCardID") }
     }
 
-    // A service ID survives renames. The PCI path lets a checked card be
-    // recognized before its interface and network service have appeared.
-    private static let loginInterfacesKey = "loginInterfaces"
-    @Published private var loginInterfaces =
-        UserDefaults.standard.dictionary(forKey: DriverManager.loginInterfacesKey) as? [String: String] ?? [:]
-    private var migrateLoginChecks =
-        UserDefaults.standard.object(forKey: DriverManager.loginInterfacesKey) == nil &&
-        SMAppService.mainApp.status == .enabled
+    // A service ID survives renames. Keep the PCI path for matching an
+    // excluded card before its interface and network service have appeared.
+    private static let loginExclusionsKey = "loginExclusions"
+    @Published private var loginExclusions =
+        UserDefaults.standard.dictionary(forKey: DriverManager.loginExclusionsKey) as? [String: String] ?? [:]
 
     var selectedCard: CardInfo? { cards.first { $0.id == selectedCardID } }
 
@@ -543,27 +540,29 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
             NSLog("RTL8127App: login item %@ failed: %@", enabled ? "register" : "unregister", error.localizedDescription)
         }
         launchAtLogin = (SMAppService.mainApp.status == .enabled)
+        if enabled && launchAtLogin {
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        }
     }
 
     func checksAtLogin(_ card: CardInfo) -> Bool {
-        if loginInterfaces[card.loginID] != nil || loginInterfaces[card.id] != nil {
-            return true
+        if loginExclusions[card.loginID] != nil || loginExclusions[card.id] != nil {
+            return false
         }
-        return card.networkService == nil && loginInterfaces.values.contains(card.id)
+        return card.networkService != nil || !loginExclusions.values.contains(card.id)
     }
 
     func setCheckAtLogin(_ enabled: Bool, for card: CardInfo) {
         if enabled {
-            loginInterfaces[card.loginID] = card.id
-            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-        } else {
-            loginInterfaces.removeValue(forKey: card.loginID)
-            loginInterfaces.removeValue(forKey: card.id)
+            loginExclusions.removeValue(forKey: card.loginID)
+            loginExclusions.removeValue(forKey: card.id)
             if card.networkService == nil {
-                loginInterfaces = loginInterfaces.filter { $0.value != card.id }
+                loginExclusions = loginExclusions.filter { $0.value != card.id }
             }
+        } else {
+            loginExclusions[card.loginID] = card.id
         }
-        UserDefaults.standard.set(loginInterfaces, forKey: Self.loginInterfacesKey)
+        UserDefaults.standard.set(loginExclusions, forKey: Self.loginExclusionsKey)
     }
 
     func checkAtLogin(completion: @escaping () -> Void) {
@@ -613,12 +612,6 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         let found = Hardware.scan()
         if found != cards { cards = found }
         if selectedCardID == nil { selectedCardID = found.first?.id }
-        if migrateLoginChecks && !found.isEmpty {
-            // Existing login registrations checked all adapters they found.
-            migrateLoginChecks = false
-            for card in found { loginInterfaces[card.loginID] = card.id }
-            UserDefaults.standard.set(loginInterfaces, forKey: Self.loginInterfacesKey)
-        }
     }
 
     func activate() {
@@ -744,32 +737,37 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             VStack(spacing: 0) {
-                List(selection: Binding(
-                    get: { manager.selectedCardID },
-                    set: { if let id = $0 { manager.selectedCardID = id } }
-                )) {
-                    ForEach(manager.cards) { card in
-                        Text(card.displayName)
-                            .tag(card.id)
-                    }
-                }
-                .overlay(alignment: .center) {
-                    if manager.cards.isEmpty {
-                        Text("No compatible interfaces")
-                            .foregroundStyle(.secondary)
+                if manager.cards.isEmpty {
+                    Text("No compatible interfaces")
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List(selection: Binding(
+                        get: { manager.selectedCardID },
+                        set: { if let id = $0 { manager.selectedCardID = id } }
+                    )) {
+                        ForEach(manager.cards) { card in
+                            Text(card.displayName)
+                                .tag(card.id)
+                        }
                     }
                 }
                 Divider()
                 VStack(alignment: .leading, spacing: 10) {
-                    Toggle("Launch at Login", isOn: Binding(
+                    sidebarSwitch("Launch at Login", isOn: Binding(
                         get: { manager.launchAtLogin },
                         set: { manager.setLaunchAtLogin($0) }
                     ))
-                    Toggle("Menu Bar Mode", isOn: Binding(
+                    sidebarSwitch("Menu Bar Item", isOn: Binding(
                         get: { manager.menuBarMode },
                         set: setMenuBarMode
                     ))
+                    Link("Help and reporting", destination: URL(string: "https://github.com/stefb69/RTL812xLucy")!)
+                        .font(.footnote)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .toggleStyle(.switch)
                 .padding(14)
             }
@@ -778,9 +776,11 @@ struct ContentView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     driverRow
-                    Divider()
-                    cardRow
-                    linkRow
+                    if !manager.cards.isEmpty {
+                        Divider()
+                        cardRow
+                        linkRow
+                    }
                     if let card = manager.selectedCard {
                         Toggle("Check this interface on login", isOn: Binding(
                             get: { manager.checksAtLogin(card) },
@@ -807,10 +807,16 @@ struct ContentView: View {
         }
     }
 
+    private func sidebarSwitch(_ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
+        HStack {
+            Text(title).accessibilityHidden(true)
+            Spacer(minLength: 8)
+            Toggle(title, isOn: isOn).labelsHidden()
+        }
+    }
+
     private var appActions: some View {
         HStack {
-            Link("Help and reporting", destination: URL(string: "https://github.com/stefb69/RTL812xLucy")!)
-                .font(.footnote)
             Spacer()
             if manager.state == .enabled {
                 Button("Remove driver…") { manager.deactivate() }
@@ -873,7 +879,10 @@ struct ContentView: View {
             }
         case .enabled:
             StatusRow(icon: "checkmark.circle.fill", color: .green, title: "Driver installed") {
-                if manager.hasAppleDriver {
+                if manager.cards.isEmpty {
+                    Text("Connect a compatible adapter to view its status.")
+                        .foregroundStyle(.secondary)
+                } else if manager.hasAppleDriver {
                     Text("The macOS driver takes the card at startup: unplug and replug the card after each boot to use this driver.")
                         .foregroundStyle(.secondary)
                 } else {
