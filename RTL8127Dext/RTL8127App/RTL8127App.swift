@@ -880,7 +880,7 @@ struct ContentView: View {
                         linkRow
                     }
                     if let card = manager.selectedCard {
-                        Toggle("Check this interface on login", isOn: Binding(
+                        Toggle("Include this interface in driver check on login", isOn: Binding(
                             get: { manager.checksAtLogin(card) },
                             set: { manager.setCheckAtLogin($0, for: card) }
                         ))

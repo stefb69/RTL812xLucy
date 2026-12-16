@@ -2131,42 +2131,42 @@
         }
       }
     },
-    "Check this interface on login": {
+    "Include this interface in driver check on login": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifier cette interface à la connexion"
+            "value": "Inclure cette interface dans la vérification du pilote à la connexion"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Schnittstelle bei der Anmeldung prüfen"
+            "value": "Diese Schnittstelle in die Treiberprüfung bei der Anmeldung einbeziehen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprobar esta interfaz al iniciar sesión"
+            "value": "Incluir esta interfaz en la comprobación del controlador al iniciar sesión"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controlla questa interfaccia al login"
+            "value": "Includi questa interfaccia nella verifica del driver all’accesso"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ログイン時にこのインターフェイスを確認"
+            "value": "ログイン時のドライバ確認にこのインターフェイスを含める"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "登录时检查此接口"
+            "value": "将此接口纳入登录时的驱动程序检查"
           }
         }
       }
