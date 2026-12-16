@@ -2287,6 +2287,46 @@
         }
       }
     },
+    "Restart your Mac to finish applying the driver change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte den Mac neu, um die Treiberänderung abzuschließen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinicia el Mac para terminar de aplicar el cambio del controlador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redémarrez votre Mac pour terminer la modification du pilote."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavvia il Mac per completare la modifica del driver."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバの変更を完了するには Mac を再起動してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新启动 Mac 以完成驱动程序更改。"
+          }
+        }
+      }
+    },
     "RTL8127 10GbE Driver" : {
       "localizations" : {
         "de" : {
@@ -2523,46 +2563,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示 RTL8127App"
-          }
-        }
-      }
-    },
-    "The driver will be active after you restart your Mac." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Treiber ist nach dem Neustart des Mac aktiv."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El controlador estará activo tras reiniciar el Mac."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le pilote sera actif après le redémarrage du Mac."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il driver sarà attivo dopo il riavvio del Mac."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac を再起動するとドライバが有効になります。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重新启动 Mac 后驱动即可生效。"
           }
         }
       }

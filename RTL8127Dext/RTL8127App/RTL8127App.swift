@@ -486,17 +486,15 @@ enum Hardware {
                 var name = [CChar](repeating: 0, count: 128)
                 IOObjectGetClass(child, &name)
                 let className = String(cString: name)
-                if let userClass = property(child, "IOUserClass") as? String {
-                    info.driver = userClass
-                } else if className.hasPrefix("AppleEthernet") ||
-                          IOObjectConformsTo(child, "IONetworkController") != 0 {
-                    // Apple's in-kernel driver (AppleEthernetRL on macOS 27+).
-                    info.driver = className
+                if className.hasPrefix("AppleEthernet") ||
+                    IOObjectConformsTo(child, "IONetworkController") != 0 ||
+                    IOObjectConformsTo(child, "IOUserNetworkEthernet") != 0 {
+                    info.driver = (property(child, "IOUserClass") as? String) ?? className
                 }
             }
-            if let status = property(child, "IOLinkStatus") as? Int {
-                // Bit 0 indicates a valid sample; bit 1 indicates carrier.
-                info.linkUp = (status & 0x1) != 0 ? (status & 0x2) != 0 : nil
+            if let status = property(child, "IOLinkStatus") as? Int, status & 0x1 != 0 {
+                // An invalid sample from a child should not erase a valid one.
+                info.linkUp = status & 0x2 != 0
                 if let bps = property(child, "IOLinkSpeed") as? Int, bps > 0 {
                     info.speedMbps = bps / 1_000_000
                 }
@@ -615,6 +613,10 @@ private final class DriverPropertiesQuery: NSObject, OSSystemExtensionRequestDel
         request.delegate = self
         requestInFlight = request
         OSSystemExtensionManager.shared.submitRequest(request)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self, weak request] in
+            guard let self, let request else { return }
+            self.finish(request, with: .failure(URLError(.timedOut)))
+        }
     }
 
     private func finish(_ request: OSSystemExtensionRequest, with result: Result<[OSSystemExtensionProperties], Error>) {
@@ -671,8 +673,17 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     var selectedCard: CardInfo? { cards.first { $0.id == selectedCardID } }
 
     private var timer: Timer?
-    private var openedSettings = false
-    private var pendingUninstall = false
+    private enum DriverOperation {
+        case activate, remove, switchToSystem, uninstall
+    }
+
+    private struct PendingOperation {
+        let request: OSSystemExtensionRequest
+        let kind: DriverOperation
+        let previousState: DriverState
+    }
+
+    private var pendingOperation: PendingOperation?
     private var interactiveSessionStarted = false
     private static let modeKey = "driverMode"
 
@@ -749,6 +760,7 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     }
 
     private func inspectInstalledDriver() {
+        guard pendingOperation == nil else { return }
         state = .checking
         propertiesQuery.query(identifier: Self.dextIdentifier) { [weak self] result in
             guard let self, self.state == .checking else { return }
@@ -761,7 +773,7 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
                     if let update {
                         self.onDriverUpdate?(update)
                     } else if self.mode == .system && self.canUseSystemDriver {
-                        self.deactivate()
+                        self.submit(.switchToSystem)
                     }
                 } else if properties.contains(where: \.isAwaitingUserApproval) {
                     self.state = .waitingForApproval
@@ -823,10 +835,9 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     }
 
     /// macOS 27+: keep Apple's driver. Removes ours if it is installed.
-    func chooseSystemDriver(installed: Bool) {
+    func chooseSystemDriver() {
         guard canUseSystemDriver else { return }
-        mode = .system
-        if installed { deactivate() } else { state = .notInstalled }
+        submit(.switchToSystem)
     }
 
     /// macOS 27+: install this driver.
@@ -931,19 +942,24 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
 
     /// Remove the driver, forget the settings and move the app to the Trash.
     func uninstallCompletely(installed: Bool) {
-        pendingUninstall = true
-        mode = nil
-        setLaunchAtLogin(false)
-        if installed { deactivate() } else { finishUninstall() }
+        guard pendingOperation == nil else { return }
+        if installed { submit(.uninstall) } else { finishUninstall() }
     }
 
     private func finishUninstall() {
-        stopMonitoring()
-        UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier ?? "net.wizzz.RTL8127App")
-        let app = Bundle.main.bundleURL
-        NSWorkspace.shared.recycle([app]) { _, error in
-            if let error { NSLog("RTL8127App: could not move the app to the Trash: %@", error.localizedDescription) }
-            DispatchQueue.main.async { NSApp.terminate(nil) }
+        state = .removing
+        setLaunchAtLogin(false)
+        NSWorkspace.shared.recycle([Bundle.main.bundleURL]) { [weak self] _, error in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if let error {
+                    self.state = .failed(error.localizedDescription)
+                } else {
+                    self.stopMonitoring()
+                    UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier ?? "net.wizzz.RTL8127App")
+                    NSApp.terminate(nil)
+                }
+            }
         }
     }
 
@@ -953,18 +969,18 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         if selectedCardID == nil { selectedCardID = found.first?.id }
     }
 
-    func activate() {
-        state = .installing
-        let request = OSSystemExtensionRequest.activationRequest(
-            forExtensionWithIdentifier: Self.dextIdentifier, queue: .main)
-        request.delegate = self
-        OSSystemExtensionManager.shared.submitRequest(request)
-    }
+    private func activate() { submit(.activate) }
 
-    func deactivate() {
-        state = .removing
-        let request = OSSystemExtensionRequest.deactivationRequest(
-            forExtensionWithIdentifier: Self.dextIdentifier, queue: .main)
+    func deactivate() { submit(.remove) }
+
+    private func submit(_ kind: DriverOperation) {
+        guard pendingOperation == nil else { return }
+        let request = kind == .activate
+            ? OSSystemExtensionRequest.activationRequest(forExtensionWithIdentifier: Self.dextIdentifier, queue: .main)
+            : OSSystemExtensionRequest.deactivationRequest(forExtensionWithIdentifier: Self.dextIdentifier, queue: .main)
+        let previousState = availableDriverUpdate != nil ? .enabled : state
+        pendingOperation = PendingOperation(request: request, kind: kind, previousState: previousState)
+        state = kind == .activate ? .installing : .removing
         request.delegate = self
         OSSystemExtensionManager.shared.submitRequest(request)
     }
@@ -978,6 +994,8 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     func request(_ request: OSSystemExtensionRequest,
                  actionForReplacingExtension existing: OSSystemExtensionProperties,
                  withExtension ext: OSSystemExtensionProperties) -> OSSystemExtensionRequest.ReplacementAction {
+        guard let operation = pendingOperation, request === operation.request,
+              operation.kind == .activate else { return .cancel }
         NSLog("RTL8127App: replacing driver %@ (%@) with %@ (%@)",
               existing.bundleShortVersion, existing.bundleVersion,
               ext.bundleShortVersion, ext.bundleVersion)
@@ -985,48 +1003,49 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     }
 
     func requestNeedsUserApproval(_ request: OSSystemExtensionRequest) {
+        guard let operation = pendingOperation, request === operation.request,
+              operation.kind == .activate, state != .waitingForApproval else { return }
         state = .waitingForApproval
-        if !openedSettings { openedSettings = true; openSettings() }
+        openSettings()
     }
 
     func request(_ request: OSSystemExtensionRequest,
                  didFinishWithResult result: OSSystemExtensionRequest.Result) {
+        guard let operation = pendingOperation, request === operation.request else { return }
         NSLog("RTL8127App: request finished (%ld) in state %@", result.rawValue, String(describing: state))
-        if pendingUninstall { finishUninstall(); return }
-        let removed = (state == .removing)
-        switch result {
-        case .completed:
-            state = removed ? (hasAppleDriver ? .notInstalled : .checking) : .enabled
-            availableDriverUpdate = nil
-            if removed && !hasAppleDriver { inspectInstalledDriver() }
-        case .willCompleteAfterReboot:
-            availableDriverUpdate = nil
-            state = .rebootRequired
-        @unknown default:
-            state = removed ? .notInstalled : .enabled
-        }
-        refreshHardware()
+        pendingOperation = nil
+        finish(operation.kind, afterRestart: result == .willCompleteAfterReboot)
     }
 
     func request(_ request: OSSystemExtensionRequest, didFailWithError error: Error) {
+        guard let operation = pendingOperation, request === operation.request else { return }
+        pendingOperation = nil
         let ns = error as NSError
         NSLog("RTL8127App: request failed in state %@: %@ (%@ %ld)",
               String(describing: state), ns.localizedDescription, ns.domain, ns.code)
-        if pendingUninstall { pendingUninstall = false }
-        if ns.domain == OSSystemExtensionErrorDomain,
-           ns.code == OSSystemExtensionError.requestCanceled.rawValue {
-            // Typical for a deactivation request the user canceled.
-            state = .enabled
+        if ns.domain == OSSystemExtensionErrorDomain && ns.code == OSSystemExtensionError.requestCanceled.rawValue {
+            state = operation.previousState == .checking ? .notInstalled : operation.previousState
+        } else if ns.domain == OSSystemExtensionErrorDomain && ns.code == OSSystemExtensionError.extensionNotFound.rawValue
+                    && operation.kind != .activate {
+            finish(operation.kind, afterRestart: false)
+        } else {
+            state = .failed(error.localizedDescription)
+        }
+    }
+
+    private func finish(_ operation: DriverOperation, afterRestart: Bool) {
+        availableDriverUpdate = nil
+        if operation == .switchToSystem { mode = .system }
+        if operation == .uninstall {
+            finishUninstall()
             return
         }
-        if ns.domain == OSSystemExtensionErrorDomain,
-           ns.code == OSSystemExtensionError.extensionNotFound.rawValue,
-           hasAppleDriver {
-            // Deactivating something that is not installed: nothing to do.
-            state = .notInstalled
-            return
+        if afterRestart {
+            state = .rebootRequired
+        } else {
+            state = operation == .activate ? .enabled : .notInstalled
         }
-        state = .failed(error.localizedDescription)
+        refreshHardware()
     }
 }
 
@@ -1269,7 +1288,7 @@ struct ContentView: View {
                 StatusRow(icon: "questionmark.circle.fill", color: .orange, title: "macOS includes a driver for this card") {
                     Text("macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver. The app can remind you at login. Which driver do you want to use?")
                     HStack {
-                        Button("Use the macOS driver") { manager.chooseSystemDriver(installed: true) }
+                        Button("Use the macOS driver") { manager.chooseSystemDriver() }
                             .buttonStyle(.borderedProminent)
                         Button("Use this driver") { manager.chooseOurDriver() }
                     }
@@ -1291,7 +1310,7 @@ struct ContentView: View {
             }
         case .rebootRequired:
             StatusRow(icon: "arrow.clockwise.circle.fill", color: .orange, title: "Restart required") {
-                Text("The driver will be active after you restart your Mac.")
+                Text("Restart your Mac to finish applying the driver change.")
             }
         case .failed(let message):
             StatusRow(icon: "xmark.circle.fill", color: .red, title: "Installation failed") {
@@ -1303,7 +1322,7 @@ struct ContentView: View {
                         Button("Try again") { manager.retryDriverCheck() }
                     }
                     if manager.canUseSystemDriver {
-                        Button("Use the macOS driver") { manager.chooseSystemDriver(installed: true) }
+                        Button("Use the macOS driver") { manager.chooseSystemDriver() }
                     }
                 }
                 .padding(.top, 4)
