@@ -525,7 +525,9 @@ enum Hardware {
         (IFCAP_LRO, "LRO"), (IFCAP_AV, "AV"), (IFCAP_TXSTATUS, "TXSTATUS"),
         (IFCAP_SKYWALK, "CHANNEL_IO"), (IFCAP_HW_TIMESTAMP, "HW_TIMESTAMP"),
         (IFCAP_SW_TIMESTAMP, "SW_TIMESTAMP"), (IFCAP_CSUM_PARTIAL, "PARTIAL_CSUM"),
-        (IFCAP_CSUM_ZERO_INVERT, "ZEROINVERT_CSUM"), (IFCAP_LRO_NUM_SEG, "LRO_NUM_SEG")
+        (IFCAP_CSUM_ZERO_INVERT, "ZEROINVERT_CSUM"),
+        // Darwin's IFCAP_LRO_NUM_SEG bit is absent from the macOS 14 SDK.
+        (0x08000, "LRO_NUM_SEG")
     ]
 
     private static func linkSettings(of ifname: String) -> (mtu: Int?, options: [String]?) {
