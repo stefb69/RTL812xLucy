@@ -856,7 +856,7 @@ struct ContentView: View {
             }
         case .choiceNeeded:
             StatusRow(icon: "questionmark.circle.fill", color: .orange, title: "macOS includes a driver for this card") {
-                Text("macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver still takes the card at startup, so you will have to unplug and replug the card after each boot; this app reminds you at login. Which one do you want to use?")
+                Text("macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver. The app can remind you at login. Which driver do you want to use?")
                 HStack {
                     Button("Use the macOS driver") { manager.chooseSystemDriver(installed: true) }
                         .buttonStyle(.borderedProminent)
@@ -884,7 +884,7 @@ struct ContentView: View {
                     Text("Connect a compatible adapter to view its status.")
                         .foregroundStyle(.secondary)
                 } else if manager.hasAppleDriver {
-                    Text("The macOS driver takes the card at startup: unplug and replug the card after each boot to use this driver.")
+                    Text("The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver.")
                         .foregroundStyle(.secondary)
                 } else {
                     Text("Loads automatically whenever a supported card is connected.")

@@ -1691,42 +1691,42 @@
         }
       }
     },
-    "macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver still takes the card at startup, so you will have to unplug and replug the card after each boot; this app reminds you at login. Which one do you want to use?": {
+    "macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver. The app can remind you at login. Which driver do you want to use?": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 et ultérieur incluent leur propre pilote pour les cartes Realtek RTL8125, RTL8126 et RTL8127. Ce pilote ajoute les trames jumbo (MTU jusqu'à 9000) et peut le remplacer. Le pilote de macOS prend toutefois la carte au démarrage : il faudra débrancher et rebrancher la carte après chaque démarrage, cette app vous le rappelle à l'ouverture de session. Lequel voulez-vous utiliser ?"
+            "value": "macOS 27 et ultérieur incluent leur propre pilote pour les cartes Realtek RTL8125, RTL8126 et RTL8127. Ce pilote ajoute les trames jumbo (MTU jusqu'à 9000) et peut le remplacer. Le pilote de macOS peut prendre en charge la carte au démarrage. Si cela se produit, débranchez et rebranchez la carte pour utiliser ce pilote. L’app peut vous le rappeler à l’ouverture de session. Quel pilote voulez-vous utiliser ?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 und neuer bringen einen eigenen Treiber für Realtek RTL8125-, RTL8126- und RTL8127-Karten mit. Dieser Treiber ergänzt Jumbo-Frames (MTU bis 9000) und kann ihn ersetzen. Beim Start übernimmt jedoch weiterhin der Treiber von macOS die Karte; Sie müssen sie nach jedem Start ab- und wieder anstecken, diese App erinnert Sie bei der Anmeldung daran. Welchen möchten Sie verwenden?"
+            "value": "macOS 27 und neuer bringen einen eigenen Treiber für Realtek RTL8125-, RTL8126- und RTL8127-Karten mit. Dieser Treiber ergänzt Jumbo-Frames (MTU bis 9000) und kann ihn ersetzen. Der macOS-Treiber kann die Karte beim Start übernehmen. Trennen Sie in diesem Fall die Karte und schließen Sie sie erneut an, um diesen Treiber zu verwenden. Die App kann Sie bei der Anmeldung daran erinnern. Welchen Treiber möchten Sie verwenden?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 y posteriores incluyen su propio controlador para las tarjetas Realtek RTL8125, RTL8126 y RTL8127. Este controlador añade tramas jumbo (MTU hasta 9000) y puede sustituirlo. El controlador de macOS sigue tomando la tarjeta al arrancar, así que tendrá que desconectarla y volver a conectarla tras cada arranque; esta app se lo recuerda al iniciar sesión. ¿Cuál desea usar?"
+            "value": "macOS 27 y posteriores incluyen su propio controlador para las tarjetas Realtek RTL8125, RTL8126 y RTL8127. Este controlador añade tramas jumbo (MTU hasta 9000) y puede sustituirlo. El controlador de macOS puede tomar el control de la tarjeta al arrancar. Si ocurre, desconéctela y vuelva a conectarla para usar este controlador. La app puede recordárselo al iniciar sesión. ¿Qué controlador desea usar?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 e successivi includono un proprio driver per le schede Realtek RTL8125, RTL8126 e RTL8127. Questo driver aggiunge i jumbo frame (MTU fino a 9000) e può sostituirlo. All'avvio però la scheda viene presa dal driver di macOS: dovrai scollegarla e ricollegarla dopo ogni avvio, questa app te lo ricorda all'accesso. Quale vuoi usare?"
+            "value": "macOS 27 e successivi includono un proprio driver per le schede Realtek RTL8125, RTL8126 e RTL8127. Questo driver aggiunge i jumbo frame (MTU fino a 9000) e può sostituirlo. All’avvio il driver di macOS potrebbe prendere il controllo della scheda. In tal caso, scollegala e ricollegala per usare questo driver. L’app può ricordartelo all’accesso. Quale driver vuoi usare?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 以降には Realtek RTL8125、RTL8126、RTL8127 カード用のドライバが標準で含まれています。このドライバはジャンボフレーム（MTU 最大 9000）に対応し、標準ドライバの代わりに使えます。ただし起動時には macOS のドライバがカードを先に取得するため、起動のたびにカードの抜き差しが必要です。このアプリがログイン時にお知らせします。どちらを使いますか？"
+            "value": "macOS 27 以降には Realtek RTL8125、RTL8126、RTL8127 カード用のドライバが標準で含まれています。このドライバはジャンボフレーム（MTU 最大 9000）に対応し、標準ドライバの代わりに使えます。起動時に macOS のドライバがカードを取得することがあります。その場合は、このドライバを使うためにカードを抜き差ししてください。このアプリはログイン時にお知らせできます。どちらのドライバを使いますか？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 27 及更高版本自带 Realtek RTL8125、RTL8126 和 RTL8127 网卡的驱动。本驱动增加巨型帧支持（MTU 最高 9000），可以替代它。但开机时 macOS 驱动仍会先接管网卡，因此每次开机后需要拔插一次网卡，本应用会在登录时提醒您。您想使用哪一个？"
+            "value": "macOS 27 及更高版本自带 Realtek RTL8125、RTL8126 和 RTL8127 网卡的驱动。本驱动增加巨型帧支持（MTU 最高 9000），可以替代它。开机时，macOS 驱动可能会接管网卡。如果发生这种情况，请拔插网卡以使用本驱动。本应用可在登录时提醒您。您想使用哪个驱动？"
           }
         }
       }
@@ -1851,42 +1851,42 @@
         }
       }
     },
-    "The macOS driver takes the card at startup: unplug and replug the card after each boot to use this driver.": {
+    "The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le pilote de macOS prend la carte au démarrage : débranchez et rebranchez la carte après chaque démarrage pour utiliser ce pilote."
+            "value": "Le pilote de macOS peut prendre en charge la carte au démarrage. Si cela se produit, débranchez et rebranchez la carte pour utiliser ce pilote."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beim Start übernimmt der Treiber von macOS die Karte: Stecken Sie die Karte nach jedem Start ab und wieder an, um diesen Treiber zu verwenden."
+            "value": "Der macOS-Treiber kann die Karte beim Start übernehmen. Trennen Sie in diesem Fall die Karte und schließen Sie sie erneut an, um diesen Treiber zu verwenden."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El controlador de macOS toma la tarjeta al arrancar: desconéctela y vuelva a conectarla tras cada arranque para usar este controlador."
+            "value": "El controlador de macOS puede tomar el control de la tarjeta al arrancar. Si ocurre, desconéctela y vuelva a conectarla para usar este controlador."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "All'avvio la scheda viene presa dal driver di macOS: scollegala e ricollegala dopo ogni avvio per usare questo driver."
+            "value": "All’avvio il driver di macOS potrebbe prendere il controllo della scheda. In tal caso, scollegala e ricollegala per usare questo driver."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "起動時には macOS のドライバがカードを取得します。このドライバを使うには、起動のたびにカードを抜き差ししてください。"
+            "value": "起動時に macOS のドライバがカードを取得することがあります。その場合は、このドライバを使うためにカードを抜き差ししてください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开机时 macOS 驱动会接管网卡：每次开机后请拔插一次网卡，以使用本驱动。"
+            "value": "开机时，macOS 驱动可能会接管网卡。如果发生这种情况，请拔插网卡以使用本驱动。"
           }
         }
       }
