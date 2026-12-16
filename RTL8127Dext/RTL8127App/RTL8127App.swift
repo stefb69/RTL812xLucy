@@ -1052,6 +1052,8 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
 // MARK: - UI
 
 private struct DriverUpdateView: View {
+    static let icon = "arrow.down.circle.fill"
+
     let update: DriverUpdate
     let later: () -> Void
     let install: () -> Void
@@ -1059,7 +1061,7 @@ private struct DriverUpdateView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "arrow.down.circle.fill")
+                Image(systemName: Self.icon)
                     .font(.system(size: 29))
                     .foregroundStyle(Color.accentColor)
                     .accessibilityHidden(true)
@@ -1224,15 +1226,15 @@ struct ContentView: View {
         HStack {
             Spacer()
             if manager.state == .enabled, let update = manager.availableDriverUpdate {
-                Button("Review Driver Update…") { reviewDriverUpdate(update) }
+                Button("Update Driver…") { reviewDriverUpdate(update) }
                     .font(.footnote)
             }
             if manager.state == .enabled && !manager.shouldOfferDriverChoice {
-                Button("Remove driver…") { manager.deactivate() }
+                Button("Remove Driver…") { manager.deactivate() }
                     .font(.footnote)
             }
             if manager.state == .enabled || manager.state == .notInstalled {
-                Button("Uninstall completely…") { confirmUninstall = true }
+                Button("Uninstall Completely…") { confirmUninstall = true }
                     .font(.footnote)
             }
         }
@@ -1284,8 +1286,19 @@ struct ContentView: View {
                     .padding(.top, 4)
             }
         case .enabled:
-            if manager.shouldOfferDriverChoice {
-                StatusRow(icon: "questionmark.circle.fill", color: .orange, title: "macOS includes a driver for this card") {
+            let mismatch = manager.availableDriverUpdate != nil
+            let offerChoice = manager.shouldOfferDriverChoice
+            let title: LocalizedStringKey = if mismatch {
+                "Driver installed - version mismatch"
+            } else if offerChoice {
+                "macOS includes a driver for this card"
+            } else {
+                "Driver installed"
+            }
+            StatusRow(icon: mismatch ? DriverUpdateView.icon : (offerChoice ? "questionmark.circle.fill" : "checkmark.circle.fill"),
+                      color: mismatch ? .accentColor : (offerChoice ? .orange : .green),
+                      title: title) {
+                if offerChoice {
                     Text("macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver. The app can remind you at login. Which driver do you want to use?")
                     HStack {
                         Button("Use the macOS driver") { manager.chooseSystemDriver() }
@@ -1293,19 +1306,15 @@ struct ContentView: View {
                         Button("Use this driver") { manager.chooseOurDriver() }
                     }
                     .padding(.top, 4)
-                }
-            } else {
-                StatusRow(icon: "checkmark.circle.fill", color: .green, title: "Driver installed") {
-                    if manager.cards.isEmpty {
-                        Text("Connect a compatible adapter to view its status.")
-                            .foregroundStyle(.secondary)
-                    } else if manager.canUseSystemDriver {
-                        Text("The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver.")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text("Loads automatically whenever a supported card is connected.")
-                            .foregroundStyle(.secondary)
-                    }
+                } else if manager.cards.isEmpty {
+                    Text("Connect a compatible adapter to view its status.")
+                        .foregroundStyle(.secondary)
+                } else if manager.canUseSystemDriver {
+                    Text("The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Loads automatically whenever a supported card is connected.")
+                        .foregroundStyle(.secondary)
                 }
             }
         case .rebootRequired:
@@ -1317,7 +1326,7 @@ struct ContentView: View {
                 Text(message).font(.footnote.monospaced())
                 HStack {
                     if let update = manager.availableDriverUpdate {
-                        Button("Review Driver Update…") { reviewDriverUpdate(update) }
+                        Button("Update Driver…") { reviewDriverUpdate(update) }
                     } else {
                         Button("Try again") { manager.retryDriverCheck() }
                     }

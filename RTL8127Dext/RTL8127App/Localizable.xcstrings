@@ -807,6 +807,46 @@
         }
       }
     },
+    "Driver installed - version mismatch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treiber installiert – abweichende Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlador instalado - las versiones no coinciden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilote installé – versions différentes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driver installato - le versioni non corrispondono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバはインストール済みですが、バージョンが一致しません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驱动程序已安装 - 版本不一致"
+          }
+        }
+      }
+    },
     "Driver needs your approval" : {
       "localizations" : {
         "de" : {
@@ -2167,7 +2207,7 @@
         }
       }
     },
-    "Remove driver…" : {
+    "Remove Driver…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2767,7 +2807,7 @@
         }
       }
     },
-    "Uninstall completely…" : {
+    "Uninstall Completely…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3367,42 +3407,42 @@
         }
       }
     },
-    "Review Driver Update…" : {
+    "Update Driver…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Treiberupdate prüfen …"
+            "value" : "Treiber aktualisieren …"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revisar la actualización del controlador…"
+            "value" : "Actualizar controlador…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérifier la mise à jour du pilote…"
+            "value" : "Mettre à jour le pilote…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esamina l’aggiornamento del driver…"
+            "value" : "Aggiorna driver…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ドライバの更新を確認…"
+            "value" : "ドライバを更新…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查看驱动程序更新…"
+            "value" : "更新驱动程序…"
           }
         }
       }
