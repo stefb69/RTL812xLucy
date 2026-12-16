@@ -1030,6 +1030,30 @@ private struct CardDetails: View {
     let card: CardInfo
     @State private var pathFormat: PathFormat = .address
 
+    private struct CycleButtonStyle: ButtonStyle {
+        private static let symbolName: String = {
+            let symbol = "arrow.trianglehead.2.clockwise.rotate.90"
+            return NSImage(systemSymbolName: symbol, accessibilityDescription: nil) != nil
+                ? symbol : "arrow.triangle.2.circlepath"
+        }()
+
+        func makeBody(configuration: Configuration) -> some View {
+            Image(systemName: Self.symbolName)
+                .font(.system(size: 11, weight: .semibold))
+                .background {
+                    if configuration.isPressed {
+                        Circle()
+                            .fill(.primary.opacity(0.14))
+                            .frame(width: 14, height: 14)
+                            .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+                    }
+                }
+                .offset(y: -1)
+                .frame(width: 16, height: 12)
+                .contentShape(Rectangle())
+        }
+    }
+
     private enum PathFormat: CaseIterable, Hashable {
         case address, pci, registry, named
 
@@ -1053,7 +1077,12 @@ private struct CardDetails: View {
     }
 
     var body: some View {
-        DisclosureGroup("Details") {
+        let formats = PathFormat.allCases.filter { path(for: $0) != nil }
+        // The IORegistry path is always available.
+        let index = formats.firstIndex(of: pathFormat) ?? 0
+        let format = formats[index]
+
+        return DisclosureGroup("Details") {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
                 GridRow {
                     Text("Vendor ID")
@@ -1063,9 +1092,28 @@ private struct CardDetails: View {
                     Text("Device ID")
                     Text(String(format: "0x%04x", Int(card.deviceID))).monospaced().textSelection(.enabled)
                 }
-                GridRow(alignment: .firstTextBaseline) {
-                    Text("Device Path")
-                    devicePath
+                GridRow(alignment: .top) {
+                    HStack(alignment: .top, spacing: 5) {
+                        ZStack(alignment: .leading) {
+                            // Reserve room for the widest translated heading in every format.
+                            ForEach(PathFormat.allCases, id: \.self) { candidate in
+                                Text(candidate.title).hidden().accessibilityHidden(true)
+                            }
+                            Text(format.title)
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+
+                        if formats.count > 1 {
+                            Button("Cycle device path format") {
+                                pathFormat = formats[(index + 1) % formats.count]
+                            }
+                            .buttonStyle(CycleButtonStyle())
+                            .accessibilityLabel("Cycle device path format")
+                            .help("Cycle device path format")
+                        }
+                    }
+                    pathText(path(for: format) ?? card.registryPath)
+                        .textSelection(.enabled)
                 }
                 if let driver = card.driver {
                     GridRow {
@@ -1079,30 +1127,6 @@ private struct CardDetails: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .font(.footnote)
-    }
-
-    private var devicePath: some View {
-        let formats = PathFormat.allCases.filter { path(for: $0) != nil }
-        let currentFormat = formats.contains(pathFormat) ? pathFormat : formats[0]
-        return VStack(alignment: .leading, spacing: 4) {
-            pathText(path(for: currentFormat) ?? card.registryPath)
-                .textSelection(.enabled)
-            if formats.count > 1 {
-                Picker("Path Format", selection: Binding(
-                    get: { currentFormat },
-                    set: { pathFormat = $0 }
-                )) {
-                    ForEach(formats, id: \.self) { format in
-                        Text(format.title).tag(format)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .controlSize(.small)
-                .fixedSize()
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func pathText(_ path: String) -> some View {

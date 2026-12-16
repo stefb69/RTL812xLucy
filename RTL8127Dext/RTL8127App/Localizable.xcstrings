@@ -2971,42 +2971,42 @@
         }
       }
     },
-    "Path Format" : {
+    "Cycle device path format" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Format du chemin"
+            "value" : "Changer le format du chemin du périphérique"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pfadformat"
+            "value" : "Format des Gerätepfads wechseln"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formato de ruta"
+            "value" : "Cambiar el formato de la ruta del dispositivo"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formato del percorso"
+            "value" : "Cambia il formato del percorso del dispositivo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスの形式"
+            "value" : "デバイスパスの形式を切り替え"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "路径格式"
+            "value" : "切换设备路径格式"
           }
         }
       }
