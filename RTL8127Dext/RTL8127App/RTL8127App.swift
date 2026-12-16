@@ -538,14 +538,6 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     private var interactiveSessionStarted = false
     private static let modeKey = "driverMode"
 
-    /// macOS 27+: the card is held by Apple's driver while the user wants
-    /// this one. Only a hot-plug moves it over (IOKit never displaces an
-    /// attached driver, and Apple's kext matches first at boot).
-    private var cardsNeedingReplug: [CardInfo] {
-        guard hasAppleDriver && mode == .ours && launchAtLogin else { return [] }
-        return cards.filter { $0.usesAppleDriver && checksAtLogin($0) }
-    }
-
     /// macOS 27 ships AppleEthernetRL, an in-kernel driver for the Realtek
     /// RTL8125/8126/8127 (PCI 10ec:8124-8127). When it is there, this
     /// driver is only needed for jumbo frames, so the app leaves the card to
@@ -671,7 +663,7 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     }
 
     func checkAtLogin(completion: @escaping () -> Void) {
-        guard isInApplications && hasAppleDriver && mode == .ours && launchAtLogin else {
+        guard isInApplications && launchAtLogin else {
             completion()
             return
         }
@@ -679,20 +671,56 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
             guard let self else { completion(); return }
             self.refreshHardware()
-            let cards = self.cardsNeedingReplug
-            guard !cards.isEmpty else { completion(); return }
+            let requests = self.loginNotificationRequests()
+            guard !requests.isEmpty else { completion(); return }
 
-            let content = UNMutableNotificationContent()
-            content.title = String(localized: "RTL8127: unplug and replug the card")
-            let names = cards.map(\.displayName).formatted(.list(type: .and))
-            content.body = String(localized: "Unplug and replug \(names) to use the RTL8127 driver.")
-            content.sound = .default
-            let request = UNNotificationRequest(identifier: "replug", content: content, trigger: nil)
-            UNUserNotificationCenter.current().add(request) { error in
-                if let error { NSLog("RTL8127App: notification failed: %@", error.localizedDescription) }
-                DispatchQueue.main.async { completion() }
+            let center = UNUserNotificationCenter.current()
+            let pending = DispatchGroup()
+            for request in requests {
+                pending.enter()
+                center.add(request) { error in
+                    if let error { NSLog("RTL8127App: notification failed: %@", error.localizedDescription) }
+                    pending.leave()
+                }
+            }
+            pending.notify(queue: .main, execute: completion)
+        }
+    }
+
+    private func loginNotificationRequests() -> [UNNotificationRequest] {
+        let included = cards.filter(checksAtLogin)
+        var requests: [UNNotificationRequest] = []
+
+        let unattached = included.filter { $0.driver == nil }
+        if !unattached.isEmpty {
+            let names = unattached.map(\.displayName).formatted(.list(type: .and))
+            requests.append(loginNotification(
+                identifier: "driver-unattached",
+                title: String(localized: "RTL8127: no driver attached"),
+                body: String(localized: "No driver is attached to \(names). Open RTL8127App to check the driver status.")
+            ))
+        }
+
+        if hasAppleDriver && mode == .ours {
+            let heldByApple = included.filter(\.usesAppleDriver)
+            if !heldByApple.isEmpty {
+                let names = heldByApple.map(\.displayName).formatted(.list(type: .and))
+                requests.append(loginNotification(
+                    identifier: "replug",
+                    title: String(localized: "RTL8127: unplug and replug the card"),
+                    body: String(localized: "Unplug and replug \(names) to use the RTL8127 driver.")
+                ))
             }
         }
+        return requests
+    }
+
+    private func loginNotification(identifier: String, title: String, body: String) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        return UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
     }
 
     /// Remove the driver, forget the settings and move the app to the Trash.

@@ -1847,6 +1847,46 @@
         }
       }
     },
+    "No driver is attached to %@. Open RTL8127App to check the driver status." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für %@ ist kein Treiber gebunden. Öffne RTL8127App, um den Treiberstatus zu prüfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún controlador asociado a %@. Abre RTL8127App para comprobar el estado del controlador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun pilote n’est associé à %@. Ouvrez RTL8127App pour vérifier l’état du pilote."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun driver è associato a %@. Apri RTL8127App per verificare lo stato del driver."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ にドライバが接続されていません。RTL8127App を開いてドライバの状態を確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 未绑定驱动程序。请打开 RTL8127App 查看驱动程序状态。"
+          }
+        }
+      }
+    },
     "No link" : {
       "localizations" : {
         "de" : {
@@ -2243,6 +2283,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RTL8127 10GbE 驱动"
+          }
+        }
+      }
+    },
+    "RTL8127: no driver attached" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127: Kein Treiber gebunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127: ningún controlador asociado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127 : aucun pilote associé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127: nessun driver associato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127：ドライバが接続されていません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127：未绑定驱动程序"
           }
         }
       }
