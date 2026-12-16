@@ -49,20 +49,129 @@ enum DriverMode: String {
     }
 }
 
-/// Detects a launch as a login item (SMAppService), where the app only has
-/// to check whether the card needs a replug and otherwise stays quiet.
-final class AppDelegate: NSObject, NSApplicationDelegate {
-    static var launchedAtLogin = false
+// MARK: - Application lifecycle
+
+@main
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private let manager = DriverManager()
+    private var mainWindow: NSWindow?
+    private var mainWindowOpen = false
+    private var statusItem: NSStatusItem?
+
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.setActivationPolicy(delegate.manager.menuBarMode ? .accessory : .regular)
+        withExtendedLifetime(delegate) { app.run() }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if let event = NSAppleEventManager.shared().currentAppleEvent,
-           event.eventID == kAEOpenApplication,
-           event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem {
-            AppDelegate.launchedAtLogin = true
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let atLogin = event?.eventID == kAEOpenApplication &&
+            event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+
+        configureMainMenu()
+        updatePresentation()
+        if atLogin {
+            manager.checkAtLogin { [weak self] in
+                guard let self, !self.manager.menuBarMode, !self.mainWindowOpen else { return }
+                NSApp.terminate(nil)
+            }
+        } else {
+            showMainWindow()
         }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        showMainWindow()
+        return false
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        !manager.menuBarMode
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        mainWindowOpen = false
+        manager.stopMonitoring()
+        updatePresentation()
+    }
+
+    @objc private func showMainWindow() {
+        if mainWindow == nil {
+            let view = ContentView(manager: manager, setMenuBarMode: { [weak self] enabled in
+                guard let self else { return }
+                self.manager.menuBarMode = enabled
+                self.updatePresentation()
+            })
+            let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+            window.title = String(localized: "RTL8127 10GbE Driver")
+            window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+            window.isReleasedWhenClosed = false
+            window.contentMinSize = NSSize(width: 660, height: 390)
+            window.setContentSize(NSSize(width: 720, height: 480))
+            window.center()
+            window.setFrameAutosaveName("RTL8127MainWindow")
+            window.delegate = self
+            mainWindow = window
+        }
+
+        mainWindowOpen = true
+        updatePresentation()
+        manager.startMonitoring()
+        manager.startInteractiveSession()
+        mainWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+    }
+
+    private func updatePresentation() {
+        NSApp.setActivationPolicy(manager.menuBarMode && !mainWindowOpen ? .accessory : .regular)
+        if manager.menuBarMode {
+            guard statusItem == nil else { return }
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            let icon = NSImage(named: "MenuBarIcon")
+            icon?.isTemplate = true
+            item.button?.image = icon
+            item.button?.setAccessibilityLabel("RTL8127App")
+            item.menu = makeAppMenu()
+            statusItem = item
+        } else if let statusItem {
+            NSStatusBar.system.removeStatusItem(statusItem)
+            self.statusItem = nil
+        }
+    }
+
+    private func makeAppMenu() -> NSMenu {
+        let menu = NSMenu(title: "RTL8127App")
+        let show = menu.addItem(withTitle: String(localized: "Show RTL8127App"),
+                                action: #selector(showMainWindow), keyEquivalent: "0")
+        show.target = self
+        menu.addItem(.separator())
+        let quit = menu.addItem(withTitle: String(localized: "Quit RTL8127App"),
+                                action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        quit.target = NSApp
+        return menu
+    }
+
+    private func configureMainMenu() {
+        let mainMenu = NSMenu()
+        let appItem = NSMenuItem()
+        appItem.submenu = makeAppMenu()
+        mainMenu.addItem(appItem)
+
+        let windowItem = NSMenuItem()
+        let windowMenu = NSMenu(title: String(localized: "Window"))
+        windowMenu.addItem(withTitle: String(localized: "Close"),
+                           action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        windowMenu.addItem(withTitle: String(localized: "Minimize"),
+                           action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowItem.submenu = windowMenu
+        mainMenu.addItem(windowItem)
+        NSApp.mainMenu = mainMenu
+        NSApp.windowsMenu = windowMenu
+    }
 }
 
 // MARK: - Hardware state (from the IORegistry)
@@ -241,6 +350,9 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     @Published var cards: [CardInfo] = []
 
     @Published private(set) var launchAtLogin = (SMAppService.mainApp.status == .enabled)
+    @Published var menuBarMode = UserDefaults.standard.bool(forKey: "menuBarMode") {
+        didSet { UserDefaults.standard.set(menuBarMode, forKey: "menuBarMode") }
+    }
     @Published var selectedCardID = UserDefaults.standard.string(forKey: "selectedCardID") {
         didSet { UserDefaults.standard.set(selectedCardID, forKey: "selectedCardID") }
     }
@@ -259,16 +371,12 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     private var timer: Timer?
     private var openedSettings = false
     private var pendingUninstall = false
-    private var replugNotified = false
+    private var interactiveSessionStarted = false
     private static let modeKey = "driverMode"
 
     /// macOS 27+: the card is held by Apple's driver while the user wants
     /// this one. Only a hot-plug moves it over (IOKit never displaces an
     /// attached driver, and Apple's kext matches first at boot).
-    var replugNeeded: Bool {
-        !cardsNeedingReplug.isEmpty
-    }
-
     private var cardsNeedingReplug: [CardInfo] {
         guard hasAppleDriver && mode == .ours && launchAtLogin else { return [] }
         return cards.filter { $0.usesAppleDriver && checksAtLogin($0) }
@@ -318,35 +426,32 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         }
     }
 
-    func start() {
+    func startMonitoring() {
+        launchAtLogin = (SMAppService.mainApp.status == .enabled)
         refreshHardware()
-        guard isInApplications else { state = .wrongLocation; return }
+        guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             self?.refreshHardware()
         }
-        if hasAppleDriver && mode == .ours && AppDelegate.launchedAtLogin {
-            // Login check: give Thunderbolt a moment, then either remind
-            // the user to replug or leave quietly.
-            state = .enabled
-            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
-                self?.finishLoginCheck()
-            }
-            return
-        }
+    }
+
+    func stopMonitoring() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    func startInteractiveSession() {
+        guard !interactiveSessionStarted else { return }
+        interactiveSessionStarted = true
+        guard isInApplications else { state = .wrongLocation; return }
+
         if hasAppleDriver && mode != .ours {
-            // Let the installed state decide: an upgrade from macOS 26 has
-            // this driver active and gets a choice; a fresh install leaves
-            // the card to macOS.
             state = .checking
             queryProperties()
-            return
+        } else {
+            // A manual launch also activates a newer dext bundled with the app.
+            activate()
         }
-        // Always submit an activation request: sysextd completes it at once
-        // when this exact version is already active, and runs the
-        // replacement flow when the app carries a newer driver. Only asking
-        // for properties would leave an older driver in place after an
-        // upgrade.
-        activate()
     }
 
     private func queryProperties() {
@@ -399,28 +504,28 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         UserDefaults.standard.set(loginInterfaces, forKey: Self.loginInterfacesKey)
     }
 
-    private func finishLoginCheck() {
-        refreshHardware()
-        if replugNeeded {
-            notifyReplug()
-            NSApp.activate(ignoringOtherApps: true)
-            NSApp.windows.first?.makeKeyAndOrderFront(nil)
-        } else {
-            NSApp.terminate(nil)
+    func checkAtLogin(completion: @escaping () -> Void) {
+        guard isInApplications && hasAppleDriver && mode == .ours && launchAtLogin else {
+            completion()
+            return
         }
-    }
+        // Give Thunderbolt devices time to appear before inspecting their drivers.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            guard let self else { completion(); return }
+            self.refreshHardware()
+            let cards = self.cardsNeedingReplug
+            guard !cards.isEmpty else { completion(); return }
 
-    private func notifyReplug() {
-        guard !replugNotified else { return }
-        replugNotified = true
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "RTL8127: unplug and replug the card")
-        let names = cardsNeedingReplug.map(\.displayName).formatted(.list(type: .and))
-        content.body = String(localized: "Unplug and replug \(names) to use the RTL8127 driver.")
-        content.sound = .default
-        let request = UNNotificationRequest(identifier: "replug", content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request) { error in
-            if let error { NSLog("RTL8127App: notification failed: %@", error.localizedDescription) }
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "RTL8127: unplug and replug the card")
+            let names = cards.map(\.displayName).formatted(.list(type: .and))
+            content.body = String(localized: "Unplug and replug \(names) to use the RTL8127 driver.")
+            content.sound = .default
+            let request = UNNotificationRequest(identifier: "replug", content: content, trigger: nil)
+            UNUserNotificationCenter.current().add(request) { error in
+                if let error { NSLog("RTL8127App: notification failed: %@", error.localizedDescription) }
+                DispatchQueue.main.async { completion() }
+            }
         }
     }
 
@@ -433,7 +538,7 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     }
 
     private func finishUninstall() {
-        timer?.invalidate()
+        stopMonitoring()
         UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier ?? "net.wizzz.RTL8127App")
         let app = Bundle.main.bundleURL
         NSWorkspace.shared.recycle([app]) { _, error in
@@ -451,10 +556,6 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
             migrateLoginChecks = false
             for card in found { loginInterfaces[card.loginID] = card.id }
             UserDefaults.standard.set(loginInterfaces, forKey: Self.loginInterfacesKey)
-        }
-        // The checked cards no longer need a replug.
-        if AppDelegate.launchedAtLogin && replugNotified && !replugNeeded {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { NSApp.terminate(nil) }
         }
     }
 
@@ -575,6 +676,7 @@ struct StatusRow<Detail: View>: View {
 
 struct ContentView: View {
     @ObservedObject var manager: DriverManager
+    let setMenuBarMode: (Bool) -> Void
     @State private var confirmUninstall = false
 
     var body: some View {
@@ -596,10 +698,16 @@ struct ContentView: View {
                     }
                 }
                 Divider()
-                Toggle("Launch at Login", isOn: Binding(
-                    get: { manager.launchAtLogin },
-                    set: { manager.setLaunchAtLogin($0) }
-                ))
+                VStack(alignment: .leading, spacing: 10) {
+                    Toggle("Launch at Login", isOn: Binding(
+                        get: { manager.launchAtLogin },
+                        set: { manager.setLaunchAtLogin($0) }
+                    ))
+                    Toggle("Menu Bar Mode", isOn: Binding(
+                        get: { manager.menuBarMode },
+                        set: setMenuBarMode
+                    ))
+                }
                 .toggleStyle(.switch)
                 .padding(14)
             }
@@ -627,7 +735,6 @@ struct ContentView: View {
             .navigationTitle("RTL8127 10GbE Driver")
         }
         .frame(minWidth: 660, minHeight: 390)
-        .onAppear { manager.start() }
         .confirmationDialog("Uninstall the RTL8127 driver?", isPresented: $confirmUninstall, titleVisibility: .visible) {
             Button("Uninstall", role: .destructive) {
                 manager.uninstallCompletely(installed: manager.state != .systemDriver)
@@ -797,18 +904,5 @@ struct ContentView: View {
 
     private func speedText(_ mbps: Int) -> LocalizedStringKey {
         mbps >= 1000 ? "\(mbps / 1000) Gbit/s" : "\(mbps) Mbit/s"
-    }
-}
-
-@main
-struct RTL8127App: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var manager = DriverManager()
-
-    var body: some Scene {
-        WindowGroup {
-            ContentView(manager: manager)
-        }
-        .windowResizability(.contentSize)
     }
 }
