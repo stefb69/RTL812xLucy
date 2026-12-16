@@ -204,6 +204,8 @@ struct CardInfo: Identifiable, Equatable {
     var interface: String?    // en10
     var linkUp: Bool?
     var speedMbps: Int?
+    var mtu: Int?
+    var linkOptions: [String]?
     var macAddress: String?
     var ipv4: String?
     var networkService: NetworkService?
@@ -278,6 +280,7 @@ enum Hardware {
             if property(dev, "IOPCITunnelled") as? Bool == true { info.location = "Thunderbolt" }
             walk(dev, into: &info)
             if let ifname = info.interface {
+                (info.mtu, info.linkOptions) = linkSettings(of: ifname)
                 (info.macAddress, info.ipv4) = addresses(of: ifname)
                 if info.macAddress == nil {
                     if hardwareAddresses == nil { hardwareAddresses = hardwareMACAddresses() }
@@ -413,6 +416,41 @@ enum Hardware {
             addresses[bsdName] = mac.lowercased()
         }
         return addresses
+    }
+
+    private static let linkOptionNames: [(mask: Int32, name: String)] = [
+        (IFCAP_RXCSUM, "RXCSUM"), (IFCAP_TXCSUM, "TXCSUM"),
+        (IFCAP_VLAN_MTU, "VLAN_MTU"), (IFCAP_VLAN_HWTAGGING, "VLAN_HWTAGGING"),
+        (IFCAP_JUMBO_MTU, "JUMBO_MTU"), (IFCAP_TSO4, "TSO4"), (IFCAP_TSO6, "TSO6"),
+        (IFCAP_LRO, "LRO"), (IFCAP_AV, "AV"), (IFCAP_TXSTATUS, "TXSTATUS"),
+        (IFCAP_SKYWALK, "CHANNEL_IO"), (IFCAP_HW_TIMESTAMP, "HW_TIMESTAMP"),
+        (IFCAP_SW_TIMESTAMP, "SW_TIMESTAMP"), (IFCAP_CSUM_PARTIAL, "PARTIAL_CSUM"),
+        (IFCAP_CSUM_ZERO_INVERT, "ZEROINVERT_CSUM"), (IFCAP_LRO_NUM_SEG, "LRO_NUM_SEG")
+    ]
+
+    private static func linkSettings(of ifname: String) -> (mtu: Int?, options: [String]?) {
+        guard ifname.utf8.count < Int(IFNAMSIZ) else { return (nil, nil) }
+        let fd = socket(AF_INET, SOCK_DGRAM, 0)
+        guard fd >= 0 else { return (nil, nil) }
+        defer { close(fd) }
+
+        var request = ifreq()
+        _ = withUnsafeMutableBytes(of: &request.ifr_name) {
+            strlcpy($0.baseAddress!.assumingMemoryBound(to: CChar.self), ifname, $0.count)
+        }
+        // Swift cannot import the _IOWR macros for SIOCGIFMTU and SIOCGIFCAP.
+        let interfaceIOCTL = UInt(IOC_INOUT) | (UInt(MemoryLayout<ifreq>.size) << 16)
+            | (UInt(UInt8(ascii: "i")) << 8)
+        let mtu = ioctl(fd, interfaceIOCTL | 51, &request) == 0 ? Int(request.ifr_ifru.ifru_mtu) : nil
+        guard ioctl(fd, interfaceIOCTL | 91, &request) == 0 else { return (mtu, nil) }
+
+        // ifru_cap[1] contains enabled flags; ifru_cap[0] contains supported flags.
+        let enabled = request.ifr_ifru.ifru_cap.1
+        var options = linkOptionNames.filter { enabled & $0.mask != 0 }.map(\.name)
+        let knownMask = linkOptionNames.reduce(Int32(0)) { $0 | $1.mask }
+        let unknown = UInt32(bitPattern: enabled & ~knownMask)
+        if unknown != 0 { options.append(String(format: "0x%X", unknown)) }
+        return (mtu, options)
     }
 
     private static func addresses(of ifname: String) -> (mac: String?, ipv4: String?) {
@@ -1014,9 +1052,21 @@ struct ContentView: View {
             StatusRow(icon: up == false ? "network.slash" : "network",
                       color: up == true ? .green : (up == false ? .orange : .secondary),
                       title: up == true ? "Link up" : (up == false ? "No link" : "Network")) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { linkFields(card, showSpeed: up == true) }
-                    VStack(alignment: .leading, spacing: 4) { linkFields(card, showSpeed: up == true) }
+                VStack(alignment: .leading, spacing: 4) {
+                    let speed = up == true ? card.speedMbps : nil
+                    if speed != nil || card.mtu != nil {
+                        HStack(spacing: 8) {
+                            if let speed { Text(speedText(speed)) }
+                            if let mtu = card.mtu { Text("MTU \(String(mtu))").textSelection(.enabled) }
+                        }
+                        .bold()
+                    }
+                    if card.interface != nil || card.macAddress != nil || card.ipv4 != nil {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 8) { linkAddresses(card) }
+                            VStack(alignment: .leading, spacing: 4) { linkAddresses(card) }
+                        }
+                    }
                 }
                 .foregroundStyle(.secondary)
 
@@ -1030,12 +1080,34 @@ struct ContentView: View {
                     Text("Link status appears once a driver is attached to a card.")
                         .foregroundStyle(.secondary)
                 }
+                if card.interface != nil {
+                    DisclosureGroup("Link Options") {
+                        linkOptions(card.linkOptions)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 4)
+                    }
+                    .font(.footnote)
+                }
             }
         }
     }
 
-    @ViewBuilder private func linkFields(_ card: CardInfo, showSpeed: Bool) -> some View {
-        if showSpeed, let mbps = card.speedMbps { Text(speedText(mbps)).bold() }
+    @ViewBuilder private func linkOptions(_ options: [String]?) -> some View {
+        if let options, !options.isEmpty {
+            Text(options.joined(separator: ", "))
+                .monospaced()
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+        } else if options != nil {
+            Text("No link options enabled.")
+                .foregroundStyle(.secondary)
+        } else {
+            Text("Link options unavailable.")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder private func linkAddresses(_ card: CardInfo) -> some View {
         if let name = card.interface { Text(name).textSelection(.enabled) }
         if let mac = card.macAddress { Text(mac).monospaced().textSelection(.enabled) }
         if let ip = card.ipv4 { Text(ip).monospaced().textSelection(.enabled) }
