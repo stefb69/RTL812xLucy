@@ -224,6 +224,9 @@ struct CardInfo: Identifiable, Equatable {
 }
 
 enum Hardware {
+    // macOS can redact AF_LINK addresses for unprivileged callers.
+    private static let redactedMAC = "02:00:00:00:00:00"
+
     static let models: [UInt16: String] = [
         0x8127: "RTL8127 (10GBASE-T)",
         0x0e10: "RTL8127ATF (SFP+)",
@@ -251,6 +254,7 @@ enum Hardware {
         defer { IOObjectRelease(iterator) }
 
         let services = networkServices()
+        var hardwareAddresses: [String: String]?
         var cards: [CardInfo] = []
         while true {
             let dev = IOIteratorNext(iterator)
@@ -275,6 +279,10 @@ enum Hardware {
             walk(dev, into: &info)
             if let ifname = info.interface {
                 (info.macAddress, info.ipv4) = addresses(of: ifname)
+                if info.macAddress == nil {
+                    if hardwareAddresses == nil { hardwareAddresses = hardwareMACAddresses() }
+                    info.macAddress = hardwareAddresses?[ifname]
+                }
                 info.networkService = services[ifname]
             }
             cards.append(info)
@@ -395,6 +403,18 @@ enum Hardware {
         }
     }
 
+    private static func hardwareMACAddresses() -> [String: String] {
+        guard let interfaces = SCNetworkInterfaceCopyAll() as? [SCNetworkInterface] else { return [:] }
+        var addresses: [String: String] = [:]
+        for interface in interfaces {
+            guard let bsdName = SCNetworkInterfaceGetBSDName(interface) as String?,
+                  let mac = SCNetworkInterfaceGetHardwareAddressString(interface) as String?,
+                  !mac.isEmpty, mac != redactedMAC else { continue }
+            addresses[bsdName] = mac.lowercased()
+        }
+        return addresses
+    }
+
     private static func addresses(of ifname: String) -> (mac: String?, ipv4: String?) {
         var list: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&list) == 0, let first = list else { return (nil, nil) }
@@ -435,7 +455,8 @@ enum Hardware {
         let size = Int(raw.load(fromByteOffset: addressLengthOffset, as: UInt8.self))
         guard size == 6, offset + size <= length else { return nil }
         let bytes = UnsafeRawBufferPointer(start: raw.advanced(by: offset), count: size)
-        return bytes.map { String(format: "%02x", Int($0)) }.joined(separator: ":")
+        let mac = bytes.map { String(format: "%02x", Int($0)) }.joined(separator: ":")
+        return mac == redactedMAC ? nil : mac
     }
 }
 
