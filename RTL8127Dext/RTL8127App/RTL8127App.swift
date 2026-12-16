@@ -157,8 +157,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func configureMainMenu() {
         let mainMenu = NSMenu()
+        let appMenu = makeAppMenu()
+        let about = NSMenuItem(title: String(localized: "About RTL8127App"),
+                               action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+                               keyEquivalent: "")
+        about.target = NSApp
+        appMenu.insertItem(about, at: 0)
+        appMenu.insertItem(.separator(), at: 1)
         let appItem = NSMenuItem()
-        appItem.submenu = makeAppMenu()
+        appItem.submenu = appMenu
         mainMenu.addItem(appItem)
 
         let editItem = NSMenuItem()
