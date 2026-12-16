@@ -237,7 +237,7 @@ enum Hardware {
 
     static let models: [UInt16: String] = [
         0x8127: "RTL8127 (10GBASE-T)",
-        0x0e10: "RTL8127ATF (SFP+)",
+        0x0e10: "RTL8127ATF (10GBASE-SFI)",
         0x8126: "RTL8126 (5GbE)",
         0x5000: "RTL8126 (5GbE)",
         0x8125: "RTL8125 (2.5GbE)",
