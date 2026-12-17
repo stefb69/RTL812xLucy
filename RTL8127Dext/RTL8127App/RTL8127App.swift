@@ -1139,6 +1139,8 @@ struct ContentView: View {
     let setMenuBarMode: (Bool) -> Void
     let reviewDriverUpdate: (DriverUpdate) -> Void
     @State private var confirmUninstall = false
+    @State private var detailsExpanded = false
+    @State private var linkOptionsExpanded = false
 
     var body: some View {
         NavigationSplitView {
@@ -1366,7 +1368,7 @@ struct ContentView: View {
                     Text("Connected via \(card.location). Finish the driver installation above.")
                         .foregroundStyle(.secondary)
                 }
-                CardDetails(card: card).id(card.id)
+                CardDetails(card: card, isExpanded: $detailsExpanded).id(card.id)
             }
         } else {
             StatusRow(icon: "circle.dotted", color: .secondary, title: "Interface unavailable") {
@@ -1409,7 +1411,7 @@ struct ContentView: View {
                         .foregroundStyle(.secondary)
                 }
                 if card.interface != nil {
-                    DisclosureGroup("Link Options") {
+                    DisclosureGroup("Link Options", isExpanded: $linkOptionsExpanded) {
                         linkOptions(card.linkOptions)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, 4)
@@ -1451,6 +1453,7 @@ struct ContentView: View {
 
 private struct CardDetails: View {
     let card: CardInfo
+    @Binding var isExpanded: Bool
     @State private var pathFormat: PathFormat = .address
 
     private struct CycleButtonStyle: ButtonStyle {
@@ -1505,7 +1508,7 @@ private struct CardDetails: View {
         let index = formats.firstIndex(of: pathFormat) ?? 0
         let format = formats[index]
 
-        return DisclosureGroup("Details") {
+        return DisclosureGroup("Details", isExpanded: $isExpanded) {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
                 GridRow {
                     Text("Vendor ID")
