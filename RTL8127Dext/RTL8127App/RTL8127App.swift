@@ -4,13 +4,14 @@
 //
 // DriverKit extensions can only be activated from an app that embeds them
 // (Contents/Library/SystemExtensions). This app does the whole job for the
-// user: it activates the extension on launch, opens the right System
+// user: it installs the extension, opens the right System
 // Settings pane when macOS asks for approval, and then shows whether a
 // Realtek card is present, whether the driver is attached to it, and the
 // state of the network link.
 
 import SwiftUI
 import SystemExtensions
+import SystemConfiguration
 import IOKit
 import AppKit
 import ServiceManagement
@@ -27,11 +28,7 @@ enum DriverState: Equatable {
     case enabled
     case rebootRequired
     case failed(String)
-    /// macOS 27+: Apple ships its own Realtek driver and this one is
-    /// already installed (upgrade from macOS 26): ask which one to keep.
-    case choiceNeeded
-    /// macOS 27+: the user chose Apple's driver; ours is not installed.
-    case systemDriver
+    case notInstalled
 }
 
 /// What the user decided on a macOS that has Apple's Realtek driver.
@@ -48,47 +45,296 @@ enum DriverMode: String {
     }
 }
 
-/// Detects a launch as a login item (SMAppService), where the app only has
-/// to check whether the card needs a replug and otherwise stays quiet.
-final class AppDelegate: NSObject, NSApplicationDelegate {
-    static var launchedAtLogin = false
+struct DriverVersion: Equatable {
+    let release: String
+    let build: String
+
+    var displayName: String {
+        release.isEmpty || release == build ? build : "\(release) (\(build))"
+    }
+}
+
+struct DriverUpdate {
+    let enabled: DriverVersion
+    let bundled: DriverVersion
+
+    init?(enabledVersions: [DriverVersion], bundled: DriverVersion) {
+        // Multiple enabled records can occur during a transition. Wait until
+        // macOS reports a single version before describing it as current.
+        guard enabledVersions.count == 1, let enabled = enabledVersions.first,
+              enabled != bundled else { return nil }
+        self.enabled = enabled
+        self.bundled = bundled
+    }
+}
+
+// MARK: - Application lifecycle
+
+@main
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private let manager = DriverManager()
+    private var mainWindow: NSWindow?
+    private var mainWindowOpen = false
+    private var statusItem: NSStatusItem?
+    private var loginChecksPending = false
+    private var updatePanel: NSPanel?
+    private var offeredUpdate = false
+
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.setActivationPolicy(delegate.manager.menuBarMode ? .accessory : .regular)
+        withExtendedLifetime(delegate) { app.run() }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if let event = NSAppleEventManager.shared().currentAppleEvent,
-           event.eventID == kAEOpenApplication,
-           event.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem {
-            AppDelegate.launchedAtLogin = true
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let atLogin = event?.eventID == kAEOpenApplication &&
+            event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+
+        configureMainMenu()
+        updatePresentation()
+        manager.onDriverUpdate = { [weak self] update in
+            self?.offerDriverUpdate(update)
+        }
+        if atLogin {
+            runLoginChecks()
+        } else {
+            showMainWindow()
         }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        showMainWindow()
+        return false
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        !manager.menuBarMode && !loginChecksPending && updatePanel == nil
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        if let panel = notification.object as? NSPanel, panel === updatePanel {
+            updatePanel = nil
+            quitIfIdle()
+        } else {
+            mainWindowOpen = false
+            manager.stopMonitoring()
+            updatePresentation()
+        }
+    }
+
+    private func runLoginChecks() {
+        loginChecksPending = true
+        let checks = DispatchGroup()
+        checks.enter()
+        manager.checkAtLogin { checks.leave() }
+        checks.enter()
+        manager.checkForDriverUpdateAtLogin { checks.leave() }
+        checks.notify(queue: .main) { [weak self] in
+            guard let self else { return }
+            self.loginChecksPending = false
+            if let update = self.manager.availableDriverUpdate { self.offerDriverUpdate(update) }
+            self.quitIfIdle()
+        }
+    }
+
+    private func quitIfIdle() {
+        if !loginChecksPending && !manager.menuBarMode && !mainWindowOpen && updatePanel == nil {
+            NSApp.terminate(nil)
+        }
+    }
+
+    private func offerDriverUpdate(_ update: DriverUpdate) {
+        guard !offeredUpdate else { return }
+        offeredUpdate = true
+        showDriverUpdate(update)
+    }
+
+    private func showDriverUpdate(_ update: DriverUpdate) {
+        if let updatePanel {
+            updatePanel.makeKeyAndOrderFront(nil)
+            NSApp.activate()
+            return
+        }
+        let panel = NSPanel(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        panel.title = "RTL8127App"
+        panel.isReleasedWhenClosed = false
+        panel.isFloatingPanel = true
+        panel.hidesOnDeactivate = false
+        let view = DriverUpdateView(update: update, later: { [weak panel] in
+            panel?.close()
+        }, install: { [weak self, weak panel] in
+            guard let self else { return }
+            self.presentMainWindow()
+            self.manager.installDriverUpdate()
+            panel?.close()
+        })
+        let controller = NSHostingController(rootView: view)
+        panel.contentViewController = controller
+        panel.setContentSize(controller.view.fittingSize)
+        panel.center()
+        panel.delegate = self
+        updatePanel = panel
+        NSApp.activate()
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func showMainWindow() {
+        presentMainWindow()
+        manager.startInteractiveSession()
+    }
+
+    private func presentMainWindow() {
+        if mainWindow == nil {
+            let view = ContentView(manager: manager, setMenuBarMode: { [weak self] enabled in
+                guard let self else { return }
+                self.manager.menuBarMode = enabled
+                self.updatePresentation()
+            }, reviewDriverUpdate: { [weak self] update in
+                self?.showDriverUpdate(update)
+            })
+            let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+            window.title = String(localized: "RTL8127 10GbE Driver")
+            window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+            window.isReleasedWhenClosed = false
+            window.contentMinSize = NSSize(width: 660, height: 390)
+            window.setContentSize(NSSize(width: 720, height: 480))
+            window.center()
+            window.setFrameAutosaveName("RTL8127MainWindow")
+            window.delegate = self
+            mainWindow = window
+        }
+
+        mainWindowOpen = true
+        updatePresentation()
+        manager.startMonitoring()
+        mainWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+    }
+
+    private func updatePresentation() {
+        NSApp.setActivationPolicy(manager.menuBarMode && !mainWindowOpen ? .accessory : .regular)
+        if manager.menuBarMode {
+            guard statusItem == nil else { return }
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            let icon = NSImage(named: "MenuBarIcon")
+            icon?.isTemplate = true
+            item.button?.image = icon
+            item.button?.setAccessibilityLabel("RTL8127App")
+            item.menu = makeAppMenu()
+            statusItem = item
+        } else if let statusItem {
+            NSStatusBar.system.removeStatusItem(statusItem)
+            self.statusItem = nil
+        }
+    }
+
+    private func makeAppMenu() -> NSMenu {
+        let menu = NSMenu(title: "RTL8127App")
+        let show = menu.addItem(withTitle: String(localized: "Show RTL8127App"),
+                                action: #selector(showMainWindow), keyEquivalent: "0")
+        show.target = self
+        menu.addItem(.separator())
+        let quit = menu.addItem(withTitle: String(localized: "Quit RTL8127App"),
+                                action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        quit.target = NSApp
+        return menu
+    }
+
+    private func configureMainMenu() {
+        let mainMenu = NSMenu()
+        let appMenu = makeAppMenu()
+        let about = NSMenuItem(title: String(localized: "About RTL8127App"),
+                               action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+                               keyEquivalent: "")
+        about.target = NSApp
+        appMenu.insertItem(about, at: 0)
+        appMenu.insertItem(.separator(), at: 1)
+        let appItem = NSMenuItem()
+        appItem.submenu = appMenu
+        mainMenu.addItem(appItem)
+
+        let editItem = NSMenuItem()
+        let editMenu = NSMenu(title: String(localized: "Edit"))
+        editMenu.addItem(withTitle: String(localized: "Copy"),
+                         action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: String(localized: "Select All"),
+                         action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editItem.submenu = editMenu
+        mainMenu.addItem(editItem)
+
+        let windowItem = NSMenuItem()
+        let windowMenu = NSMenu(title: String(localized: "Window"))
+        windowMenu.addItem(withTitle: String(localized: "Close"),
+                           action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        windowMenu.addItem(withTitle: String(localized: "Minimize"),
+                           action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowItem.submenu = windowMenu
+        mainMenu.addItem(windowItem)
+        NSApp.mainMenu = mainMenu
+        NSApp.windowsMenu = windowMenu
+    }
 }
 
 // MARK: - Hardware state (from the IORegistry)
 
-struct CardInfo: Equatable {
+struct NetworkService: Equatable {
+    let id: String
+    let name: String
+}
+
+struct CardInfo: Identifiable, Equatable {
+    let id: String          // PCI registry path, qualified by vendor and device ID
     var model: String
-    var deviceID: UInt16
+    let vendorID: UInt16
+    let deviceID: UInt16
+    let pciAddress: String?
+    let pciPath: String?
+    let registryPath: String
+    let namedPCIPath: String?
     var location: String      // "Thunderbolt" or "PCIe"
     var driver: String?       // kernel-side driver class attached to the device
     var interface: String?    // en10
     var linkUp: Bool?
     var speedMbps: Int?
+    var mtu: Int?
+    var linkOptions: [String]?
+    var macAddress: String?
     var ipv4: String?
+    var networkService: NetworkService?
+
+    var displayName: String {
+        guard let interface else { return model }
+        return "\(networkService?.name ?? model) (\(interface))"
+    }
+
+    var loginID: String {
+        networkService.map { "service:\($0.id)" } ?? id
+    }
 
     /// Attached to this project's DriverKit extension.
     var usesOurDriver: Bool { driver == "RTL8127Driver" }
     /// Attached to a driver shipped by Apple (macOS 27+: AppleEthernetRL).
     var usesAppleDriver: Bool { driver?.hasPrefix("AppleEthernet") == true }
+
+    // AppleEthernetRL advertises IOPCIMatch 0x812410ec&0xfffcffff.
+    var matchesAppleDriver: Bool { vendorID == 0x10ec && (0x8124...0x8127).contains(deviceID) }
 }
 
 enum Hardware {
+    // macOS can redact AF_LINK addresses for unprivileged callers.
+    private static let redactedMAC = "02:00:00:00:00:00"
+
     static let models: [UInt16: String] = [
         0x8127: "RTL8127 (10GBASE-T)",
-        0x0e10: "RTL8127ATF (SFP+)",
+        0x0e10: "RTL8127ATF (10GBASE-SFI)",
         0x8126: "RTL8126 (5GbE)",
         0x5000: "RTL8126 (5GbE)",
         0x8125: "RTL8125 (2.5GbE)",
+        0x8162: "RTL8162 (1GbE)",
         0x3000: "RTL8125 (2.5GbE)",
     ]
 
@@ -109,22 +355,118 @@ enum Hardware {
                                            &iterator) == KERN_SUCCESS else { return [] }
         defer { IOObjectRelease(iterator) }
 
+        let services = networkServices()
+        var hardwareAddresses: [String: String]?
         var cards: [CardInfo] = []
         while true {
             let dev = IOIteratorNext(iterator)
             if dev == 0 { break }
             defer { IOObjectRelease(dev) }
-            guard u16(dev, "vendor-id") == 0x10ec,
+            guard let vendor = u16(dev, "vendor-id"),
                   let devID = u16(dev, "device-id"),
+                  vendor == 0x10ec || (vendor == 0x1186 && devID == 0x8125),
                   let model = models[devID] else { continue }
 
-            var info = CardInfo(model: model, deviceID: devID, location: "PCIe")
+            guard let path = IORegistryEntryCopyPath(dev, kIOServicePlane) else { continue }
+            let location = path.takeRetainedValue() as String
+            let pciAddress = pciLocation(of: dev).map {
+                String(format: "%02x:%02x.%x", Int($0.bus), Int($0.device), Int($0.function))
+            }
+            let paths = pciPaths(from: dev)
+            var info = CardInfo(id: "pci:\(vendor):\(devID):\(location)",
+                                model: model, vendorID: vendor, deviceID: devID,
+                                pciAddress: pciAddress, pciPath: paths.uefi, registryPath: location,
+                                namedPCIPath: paths.named, location: "PCIe")
             if property(dev, "IOPCITunnelled") as? Bool == true { info.location = "Thunderbolt" }
             walk(dev, into: &info)
-            if let ifname = info.interface { info.ipv4 = ipv4Address(of: ifname) }
+            if let ifname = info.interface {
+                (info.mtu, info.linkOptions) = linkSettings(of: ifname)
+                (info.macAddress, info.ipv4) = addresses(of: ifname)
+                if info.macAddress == nil {
+                    if hardwareAddresses == nil { hardwareAddresses = hardwareMACAddresses() }
+                    info.macAddress = hardwareAddresses?[ifname]
+                }
+                info.networkService = services[ifname]
+            }
             cards.append(info)
         }
-        return cards
+        return cards.sorted {
+            let order = $0.displayName.localizedStandardCompare($1.displayName)
+            return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+        }
+    }
+
+    private static func pciLocation(of entry: io_registry_entry_t) -> (bus: UInt8, device: UInt8, function: UInt8)? {
+        guard let debug = property(entry, "pcidebug") as? String else { return nil }
+        // Bridge entries can append a secondary/subordinate bus range in parentheses.
+        let components = debug.prefix(while: { $0 != "(" }).split(separator: ":")
+        guard components.count == 3,
+              let bus = UInt8(components[0]),
+              let device = UInt8(components[1]), device < 32,
+              let function = UInt8(components[2]), function < 8 else { return nil }
+        return (bus, device, function)
+    }
+
+    private static func pciPaths(from device: io_registry_entry_t) -> (uefi: String?, named: String?) {
+        var uefiNodes: [String] = []
+        var namedNodes: [String] = []
+        var acpiRoot: String?
+        var nodeCount = 0
+        var entry = device
+        IOObjectRetain(entry)
+        defer { IOObjectRelease(entry) }
+
+        while true {
+            if IOObjectConformsTo(entry, "IOPCIDevice") != 0 {
+                nodeCount += 1
+                if let address = pciLocation(of: entry) {
+                    uefiNodes.append(String(format: "Pci(0x%x,0x%x)", Int(address.device), Int(address.function)))
+                }
+                var location = [CChar](repeating: 0, count: MemoryLayout<io_name_t>.size)
+                if let name = registryName(of: entry),
+                   IORegistryEntryGetLocationInPlane(entry, kIOServicePlane, &location) == KERN_SUCCESS,
+                   location[0] != 0 {
+                    namedNodes.append("\(name)@\(String(cString: location).uppercased())")
+                }
+            } else if acpiRoot == nil, IOObjectConformsTo(entry, "IOACPIPlatformDevice") != 0,
+                      let name = registryName(of: entry) {
+                let uid = property(entry, "_UID")
+                let number = (uid as? NSNumber)?.uint32Value ?? (uid as? String).flatMap { UInt32($0) } ?? 0
+                acpiRoot = "/\(name)@\(number)/"
+            }
+
+            var parent: io_registry_entry_t = 0
+            guard IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent) == KERN_SUCCESS else { break }
+            IOObjectRelease(entry)
+            entry = parent
+        }
+
+        let uefi = uefiNodes.count == nodeCount ? uefiNodes.reversed().joined(separator: "/") : nil
+        let named = namedNodes.count == nodeCount ? (acpiRoot ?? "") + namedNodes.reversed().joined(separator: "/") : nil
+        return (uefi, named)
+    }
+
+    private static func registryName(of entry: io_registry_entry_t) -> String? {
+        var name = [CChar](repeating: 0, count: MemoryLayout<io_name_t>.size)
+        guard IORegistryEntryGetName(entry, &name) == KERN_SUCCESS else { return nil }
+        return String(cString: name)
+    }
+
+    private static func networkServices() -> [String: NetworkService] {
+        guard let prefs = SCPreferencesCreate(nil, "RTL8127App" as CFString, nil),
+              let set = SCNetworkSetCopyCurrent(prefs),
+              let services = SCNetworkSetCopyServices(set) as? [SCNetworkService] else { return [:] }
+        // Prefer enabled services if more than one name is assigned to a port.
+        var result: [String: NetworkService] = [:]
+        for service in services {
+            guard let interface = SCNetworkServiceGetInterface(service),
+                  let bsd = SCNetworkInterfaceGetBSDName(interface) as String?,
+                  let id = SCNetworkServiceGetServiceID(service) as String?,
+                  let name = SCNetworkServiceGetName(service) as String?,
+                  result[bsd] == nil || SCNetworkServiceGetEnabled(service) else { continue }
+            result[bsd] = NetworkService(id: id, name: name)
+        }
+        return result
     }
 
     /// Walk the device's children looking for the driver, the network
@@ -144,16 +486,15 @@ enum Hardware {
                 var name = [CChar](repeating: 0, count: 128)
                 IOObjectGetClass(child, &name)
                 let className = String(cString: name)
-                if let userClass = property(child, "IOUserClass") as? String {
-                    info.driver = userClass
-                } else if className.hasPrefix("AppleEthernet") ||
-                          IOObjectConformsTo(child, "IONetworkController") != 0 {
-                    // Apple's in-kernel driver (AppleEthernetRL on macOS 27+).
-                    info.driver = className
+                if className.hasPrefix("AppleEthernet") ||
+                    IOObjectConformsTo(child, "IONetworkController") != 0 ||
+                    IOObjectConformsTo(child, "IOUserNetworkEthernet") != 0 {
+                    info.driver = (property(child, "IOUserClass") as? String) ?? className
                 }
             }
-            if let status = property(child, "IOLinkStatus") as? Int {
-                info.linkUp = (status & 0x2) != 0           // kIONetworkLinkActive
+            if let status = property(child, "IOLinkStatus") as? Int, status & 0x1 != 0 {
+                // An invalid sample from a child should not erase a valid one.
+                info.linkUp = status & 0x2 != 0
                 if let bps = property(child, "IOLinkSpeed") as? Int, bps > 0 {
                     info.speedMbps = bps / 1_000_000
                 }
@@ -163,27 +504,145 @@ enum Hardware {
         }
     }
 
-    private static func ipv4Address(of ifname: String) -> String? {
+    private static func hardwareMACAddresses() -> [String: String] {
+        guard let interfaces = SCNetworkInterfaceCopyAll() as? [SCNetworkInterface] else { return [:] }
+        var addresses: [String: String] = [:]
+        for interface in interfaces {
+            guard let bsdName = SCNetworkInterfaceGetBSDName(interface) as String?,
+                  let mac = SCNetworkInterfaceGetHardwareAddressString(interface) as String?,
+                  !mac.isEmpty, mac != redactedMAC else { continue }
+            addresses[bsdName] = mac.lowercased()
+        }
+        return addresses
+    }
+
+    private static let linkOptionNames: [(mask: Int32, name: String)] = [
+        (IFCAP_RXCSUM, "RXCSUM"), (IFCAP_TXCSUM, "TXCSUM"),
+        (IFCAP_VLAN_MTU, "VLAN_MTU"), (IFCAP_VLAN_HWTAGGING, "VLAN_HWTAGGING"),
+        (IFCAP_JUMBO_MTU, "JUMBO_MTU"), (IFCAP_TSO4, "TSO4"), (IFCAP_TSO6, "TSO6"),
+        (IFCAP_LRO, "LRO"), (IFCAP_AV, "AV"), (IFCAP_TXSTATUS, "TXSTATUS"),
+        (IFCAP_SKYWALK, "CHANNEL_IO"), (IFCAP_HW_TIMESTAMP, "HW_TIMESTAMP"),
+        (IFCAP_SW_TIMESTAMP, "SW_TIMESTAMP"), (IFCAP_CSUM_PARTIAL, "PARTIAL_CSUM"),
+        (IFCAP_CSUM_ZERO_INVERT, "ZEROINVERT_CSUM"),
+        // Darwin's IFCAP_LRO_NUM_SEG bit is absent from the macOS 14 SDK.
+        (0x08000, "LRO_NUM_SEG")
+    ]
+
+    private static func linkSettings(of ifname: String) -> (mtu: Int?, options: [String]?) {
+        guard ifname.utf8.count < Int(IFNAMSIZ) else { return (nil, nil) }
+        let fd = socket(AF_INET, SOCK_DGRAM, 0)
+        guard fd >= 0 else { return (nil, nil) }
+        defer { close(fd) }
+
+        var request = ifreq()
+        _ = withUnsafeMutableBytes(of: &request.ifr_name) {
+            strlcpy($0.baseAddress!.assumingMemoryBound(to: CChar.self), ifname, $0.count)
+        }
+        // Swift cannot import the _IOWR macros for SIOCGIFMTU and SIOCGIFCAP.
+        let interfaceIOCTL = UInt(IOC_INOUT) | (UInt(MemoryLayout<ifreq>.size) << 16)
+            | (UInt(UInt8(ascii: "i")) << 8)
+        let mtu = ioctl(fd, interfaceIOCTL | 51, &request) == 0 ? Int(request.ifr_ifru.ifru_mtu) : nil
+        guard ioctl(fd, interfaceIOCTL | 91, &request) == 0 else { return (mtu, nil) }
+
+        // ifru_cap[1] contains enabled flags; ifru_cap[0] contains supported flags.
+        let enabled = request.ifr_ifru.ifru_cap.1
+        var options = linkOptionNames.filter { enabled & $0.mask != 0 }.map(\.name)
+        let knownMask = linkOptionNames.reduce(Int32(0)) { $0 | $1.mask }
+        let unknown = UInt32(bitPattern: enabled & ~knownMask)
+        if unknown != 0 { options.append(String(format: "0x%X", unknown)) }
+        return (mtu, options)
+    }
+
+    private static func addresses(of ifname: String) -> (mac: String?, ipv4: String?) {
         var list: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&list) == 0, let first = list else { return nil }
+        guard getifaddrs(&list) == 0, let first = list else { return (nil, nil) }
         defer { freeifaddrs(list) }
-        var p: UnsafeMutablePointer<ifaddrs>? = first
-        while let cur = p {
-            defer { p = cur.pointee.ifa_next }
-            guard String(cString: cur.pointee.ifa_name) == ifname,
-                  let addr = cur.pointee.ifa_addr,
-                  addr.pointee.sa_family == UInt8(AF_INET) else { continue }
-            var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-            if getnameinfo(addr, socklen_t(addr.pointee.sa_len), &host, socklen_t(host.count),
-                           nil, 0, NI_NUMERICHOST) == 0 {
-                return String(cString: host)
+        var mac: String?
+        var ipv4: String?
+        var next: UnsafeMutablePointer<ifaddrs>? = first
+        while let entry = next, mac == nil || ipv4 == nil {
+            defer { next = entry.pointee.ifa_next }
+            guard String(cString: entry.pointee.ifa_name) == ifname,
+                  let address = entry.pointee.ifa_addr else { continue }
+
+            switch Int32(address.pointee.sa_family) {
+            case AF_LINK where mac == nil:
+                mac = macAddress(from: address)
+            case AF_INET where ipv4 == nil:
+                var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+                if getnameinfo(address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count),
+                               nil, 0, NI_NUMERICHOST) == 0 {
+                    ipv4 = String(cString: host)
+                }
+            default:
+                break
             }
         }
-        return nil
+        return (mac, ipv4)
+    }
+
+    private static func macAddress(from address: UnsafePointer<sockaddr>) -> String? {
+        let length = Int(address.pointee.sa_len)
+        guard let dataOffset = MemoryLayout<sockaddr_dl>.offset(of: \.sdl_data),
+              let nameLengthOffset = MemoryLayout<sockaddr_dl>.offset(of: \.sdl_nlen),
+              let addressLengthOffset = MemoryLayout<sockaddr_dl>.offset(of: \.sdl_alen),
+              length >= dataOffset else { return nil }
+        // sockaddr_dl stores the interface name immediately before its link address.
+        let raw = UnsafeRawPointer(address)
+        let offset = dataOffset + Int(raw.load(fromByteOffset: nameLengthOffset, as: UInt8.self))
+        let size = Int(raw.load(fromByteOffset: addressLengthOffset, as: UInt8.self))
+        guard size == 6, offset + size <= length else { return nil }
+        let bytes = UnsafeRawBufferPointer(start: raw.advanced(by: offset), count: size)
+        let mac = bytes.map { String(format: "%02x", Int($0)) }.joined(separator: ":")
+        return mac == redactedMAC ? nil : mac
     }
 }
 
 // MARK: - Manager
+
+// Keep read-only queries on a separate delegate from activation and removal.
+private final class DriverPropertiesQuery: NSObject, OSSystemExtensionRequestDelegate {
+    typealias Completion = (Result<[OSSystemExtensionProperties], Error>) -> Void
+    private var requestInFlight: OSSystemExtensionRequest?
+    private var callbacks: [Completion] = []
+
+    func query(identifier: String, completion: @escaping Completion) {
+        callbacks.append(completion)
+        guard requestInFlight == nil else { return }
+        let request = OSSystemExtensionRequest.propertiesRequest(forExtensionWithIdentifier: identifier, queue: .main)
+        request.delegate = self
+        requestInFlight = request
+        OSSystemExtensionManager.shared.submitRequest(request)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self, weak request] in
+            guard let self, let request else { return }
+            self.finish(request, with: .failure(URLError(.timedOut)))
+        }
+    }
+
+    private func finish(_ request: OSSystemExtensionRequest, with result: Result<[OSSystemExtensionProperties], Error>) {
+        guard request === requestInFlight else { return }
+        let pending = callbacks
+        callbacks.removeAll()
+        requestInFlight = nil
+        pending.forEach { $0(result) }
+    }
+
+    func request(_ request: OSSystemExtensionRequest, foundProperties properties: [OSSystemExtensionProperties]) {
+        finish(request, with: .success(properties))
+    }
+
+    func request(_ request: OSSystemExtensionRequest, didFailWithError error: Error) {
+        finish(request, with: .failure(error))
+    }
+
+    func request(_ request: OSSystemExtensionRequest, didFinishWithResult result: OSSystemExtensionRequest.Result) {}
+    func requestNeedsUserApproval(_ request: OSSystemExtensionRequest) {}
+
+    func request(_ request: OSSystemExtensionRequest, actionForReplacingExtension existing: OSSystemExtensionProperties,
+                 withExtension replacement: OSSystemExtensionProperties) -> OSSystemExtensionRequest.ReplacementAction {
+        .cancel
+    }
+}
 
 final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestDelegate {
     static let dextIdentifier = "net.wizzz.RTL8127Dext"
@@ -193,30 +652,55 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
 
     @Published var state: DriverState = .checking
     @Published var cards: [CardInfo] = []
+    @Published private(set) var availableDriverUpdate: DriverUpdate?
+    var onDriverUpdate: ((DriverUpdate) -> Void)?
+    private let propertiesQuery = DriverPropertiesQuery()
 
-    @Published var loginCheckEnabled: Bool = (SMAppService.mainApp.status == .enabled)
-
-    private var timer: Timer?
-    private var openedSettings = false
-    private var pendingUninstall = false
-    private var replugNotified = false
-    private static let modeKey = "driverMode"
-
-    /// macOS 27+: the card is held by Apple's driver while the user wants
-    /// this one. Only a hot-plug moves it over (IOKit never displaces an
-    /// attached driver, and Apple's kext matches first at boot).
-    var replugNeeded: Bool {
-        hasAppleDriver && mode == .ours && cards.contains { $0.usesAppleDriver }
+    @Published private(set) var launchAtLogin = (SMAppService.mainApp.status == .enabled)
+    @Published var menuBarMode = UserDefaults.standard.bool(forKey: "menuBarMode") {
+        didSet { UserDefaults.standard.set(menuBarMode, forKey: "menuBarMode") }
+    }
+    @Published var selectedCardID = UserDefaults.standard.string(forKey: "selectedCardID") {
+        didSet { UserDefaults.standard.set(selectedCardID, forKey: "selectedCardID") }
     }
 
-    /// macOS 27 ships AppleEthernetRL, an in-kernel driver for the Realtek
-    /// RTL8125/8126/8127 (PCI 10ec:8124-8127). When it is there, this
-    /// driver is only needed for jumbo frames, so the app leaves the card to
-    /// macOS unless the user asks otherwise.
+    // A service ID survives renames. Keep the PCI path for matching an
+    // excluded card before its interface and network service have appeared.
+    private static let loginExclusionsKey = "loginExclusions"
+    @Published private var loginExclusions =
+        UserDefaults.standard.dictionary(forKey: DriverManager.loginExclusionsKey) as? [String: String] ?? [:]
+
+    var selectedCard: CardInfo? { cards.first { $0.id == selectedCardID } }
+
+    private var timer: Timer?
+    private enum DriverOperation {
+        case activate, remove, switchToSystem, uninstall
+    }
+
+    private struct PendingOperation {
+        let request: OSSystemExtensionRequest
+        let kind: DriverOperation
+        let previousState: DriverState
+    }
+
+    private var pendingOperation: PendingOperation?
+    private var interactiveSessionStarted = false
+    private static let modeKey = "driverMode"
+
+    /// macOS 27 ships AppleEthernetRL, an in-kernel driver for some Realtek cards.
     static let appleDriverPath = "/System/Library/Extensions/IONetworkingFamily.kext/Contents/PlugIns/AppleEthernetRL.kext"
     var hasAppleDriver: Bool {
         ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 &&
         FileManager.default.fileExists(atPath: Self.appleDriverPath)
+    }
+
+    // The extension is installed or removed for all cards at once.
+    var canUseSystemDriver: Bool {
+        hasAppleDriver && !cards.isEmpty && cards.allSatisfy(\.matchesAppleDriver)
+    }
+
+    var shouldOfferDriverChoice: Bool {
+        state == .enabled && mode == nil && canUseSystemDriver
     }
 
     var mode: DriverMode? {
@@ -253,133 +737,250 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         }
     }
 
-    func start() {
+    func startMonitoring() {
+        launchAtLogin = (SMAppService.mainApp.status == .enabled)
         refreshHardware()
-        guard isInApplications else { state = .wrongLocation; return }
+        guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             self?.refreshHardware()
         }
-        if hasAppleDriver && mode == .ours && AppDelegate.launchedAtLogin {
-            // Login check: give Thunderbolt a moment, then either remind
-            // the user to replug or leave quietly.
-            state = .enabled
-            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
-                self?.finishLoginCheck()
+    }
+
+    func stopMonitoring() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    func startInteractiveSession() {
+        guard !interactiveSessionStarted else { return }
+        interactiveSessionStarted = true
+        guard isInApplications else { state = .wrongLocation; return }
+
+        inspectInstalledDriver()
+    }
+
+    private func inspectInstalledDriver() {
+        guard pendingOperation == nil else { return }
+        state = .checking
+        propertiesQuery.query(identifier: Self.dextIdentifier) { [weak self] result in
+            guard let self, self.state == .checking else { return }
+            switch result {
+            case .success(let properties):
+                let enabled = self.enabledExtensions(in: properties)
+                let update = self.findDriverUpdate(in: enabled)
+                if !enabled.isEmpty {
+                    self.state = .enabled
+                    if let update {
+                        self.onDriverUpdate?(update)
+                    } else if self.mode == .system && self.canUseSystemDriver {
+                        self.submit(.switchToSystem)
+                    }
+                } else if properties.contains(where: \.isAwaitingUserApproval) {
+                    self.state = .waitingForApproval
+                } else if properties.isEmpty && (!self.hasAppleDriver || self.mode == .ours) {
+                    self.activate()
+                } else {
+                    self.state = .notInstalled
+                }
+            case .failure(let error):
+                self.state = .failed(error.localizedDescription)
             }
-            return
         }
-        if hasAppleDriver && mode != .ours {
-            // Let the installed state decide: an upgrade from macOS 26 has
-            // this driver active and gets a choice; a fresh install leaves
-            // the card to macOS.
-            state = .checking
-            queryProperties()
-            return
+    }
+
+    private func enabledExtensions(in properties: [OSSystemExtensionProperties]) -> [OSSystemExtensionProperties] {
+        properties.filter { $0.isEnabled && !$0.isUninstalling && !$0.isAwaitingUserApproval }
+    }
+
+    private func findDriverUpdate(in enabled: [OSSystemExtensionProperties]) -> DriverUpdate? {
+        let url = Bundle.main.bundleURL
+            .appendingPathComponent("Contents/Library/SystemExtensions", isDirectory: true)
+            .appendingPathComponent(Self.dextIdentifier + ".dext", isDirectory: true)
+        guard let bundle = Bundle(url: url),
+              let build = bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
+              !build.isEmpty else {
+            availableDriverUpdate = nil
+            return nil
         }
-        // Always submit an activation request: sysextd completes it at once
-        // when this exact version is already active, and runs the
-        // replacement flow when the app carries a newer driver. Only asking
-        // for properties would leave an older driver in place after an
-        // upgrade.
+        let release = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let bundled = DriverVersion(release: release, build: build)
+        let versions = enabled.map { DriverVersion(release: $0.bundleShortVersion, build: $0.bundleVersion) }
+        let update = DriverUpdate(enabledVersions: versions, bundled: bundled)
+        availableDriverUpdate = update
+        return update
+    }
+
+    func checkForDriverUpdateAtLogin(completion: @escaping () -> Void) {
+        guard isInApplications && launchAtLogin else { completion(); return }
+        propertiesQuery.query(identifier: Self.dextIdentifier) { [weak self] result in
+            defer { completion() }
+            guard let self else { return }
+            switch result {
+            case .success(let properties):
+                _ = self.findDriverUpdate(in: self.enabledExtensions(in: properties))
+            case .failure(let error):
+                NSLog("RTL8127App: login version check failed: %@", error.localizedDescription)
+            }
+        }
+    }
+
+    func installDriverUpdate() {
+        guard availableDriverUpdate != nil else { return }
+        interactiveSessionStarted = true
         activate()
     }
 
-    private func queryProperties() {
-        let request = OSSystemExtensionRequest.propertiesRequest(
-            forExtensionWithIdentifier: Self.dextIdentifier, queue: .main)
-        request.delegate = self
-        OSSystemExtensionManager.shared.submitRequest(request)
+    func retryDriverCheck() {
+        inspectInstalledDriver()
     }
 
     /// macOS 27+: keep Apple's driver. Removes ours if it is installed.
-    func chooseSystemDriver(installed: Bool) {
-        mode = .system
-        setLoginCheck(false)
-        if installed { deactivate() } else { state = .systemDriver }
+    func chooseSystemDriver() {
+        guard canUseSystemDriver else { return }
+        submit(.switchToSystem)
     }
 
-    /// macOS 27+: install this driver and check at every login whether the
-    /// card still needs a replug.
+    /// macOS 27+: install this driver.
     func chooseOurDriver() {
         mode = .ours
-        setLoginCheck(true)
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-        activate()
+        if state != .enabled { activate() }
     }
 
-    func setLoginCheck(_ enabled: Bool) {
+    func setLaunchAtLogin(_ enabled: Bool) {
         do {
             if enabled { try SMAppService.mainApp.register() }
             else if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }
         } catch {
             NSLog("RTL8127App: login item %@ failed: %@", enabled ? "register" : "unregister", error.localizedDescription)
         }
-        loginCheckEnabled = (SMAppService.mainApp.status == .enabled)
+        launchAtLogin = (SMAppService.mainApp.status == .enabled)
+        if enabled && launchAtLogin {
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        }
     }
 
-    private func finishLoginCheck() {
-        refreshHardware()
-        if replugNeeded {
-            notifyReplug()
-            NSApp.activate(ignoringOtherApps: true)
-            NSApp.windows.first?.makeKeyAndOrderFront(nil)
+    func checksAtLogin(_ card: CardInfo) -> Bool {
+        if loginExclusions[card.loginID] != nil || loginExclusions[card.id] != nil {
+            return false
+        }
+        return card.networkService != nil || !loginExclusions.values.contains(card.id)
+    }
+
+    func setCheckAtLogin(_ enabled: Bool, for card: CardInfo) {
+        if enabled {
+            loginExclusions.removeValue(forKey: card.loginID)
+            loginExclusions.removeValue(forKey: card.id)
+            if card.networkService == nil {
+                loginExclusions = loginExclusions.filter { $0.value != card.id }
+            }
         } else {
-            NSApp.terminate(nil)
+            loginExclusions[card.loginID] = card.id
+        }
+        UserDefaults.standard.set(loginExclusions, forKey: Self.loginExclusionsKey)
+    }
+
+    func checkAtLogin(completion: @escaping () -> Void) {
+        guard isInApplications && launchAtLogin else {
+            completion()
+            return
+        }
+        // Give Thunderbolt devices time to appear before inspecting their drivers.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            guard let self else { completion(); return }
+            self.refreshHardware()
+            let requests = self.loginNotificationRequests()
+            guard !requests.isEmpty else { completion(); return }
+
+            let center = UNUserNotificationCenter.current()
+            let pending = DispatchGroup()
+            for request in requests {
+                pending.enter()
+                center.add(request) { error in
+                    if let error { NSLog("RTL8127App: notification failed: %@", error.localizedDescription) }
+                    pending.leave()
+                }
+            }
+            pending.notify(queue: .main, execute: completion)
         }
     }
 
-    private func notifyReplug() {
-        guard !replugNotified else { return }
-        replugNotified = true
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "RTL8127: unplug and replug the card")
-        content.body = String(localized: "The macOS driver took the card at startup. Unplug and replug it to use the RTL8127 driver.")
-        content.sound = .default
-        let request = UNNotificationRequest(identifier: "replug", content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request) { error in
-            if let error { NSLog("RTL8127App: notification failed: %@", error.localizedDescription) }
+    private func loginNotificationRequests() -> [UNNotificationRequest] {
+        let included = cards.filter(checksAtLogin)
+        var requests: [UNNotificationRequest] = []
+
+        let unattached = included.filter { $0.driver == nil }
+        if !unattached.isEmpty {
+            let names = unattached.map(\.displayName).formatted(.list(type: .and))
+            requests.append(loginNotification(
+                identifier: "driver-unattached",
+                title: String(localized: "RTL8127: no driver attached"),
+                body: String(localized: "No driver is attached to \(names). Open RTL8127App to check the driver status.")
+            ))
         }
+
+        if hasAppleDriver && mode == .ours {
+            let heldByApple = included.filter(\.usesAppleDriver)
+            if !heldByApple.isEmpty {
+                let names = heldByApple.map(\.displayName).formatted(.list(type: .and))
+                requests.append(loginNotification(
+                    identifier: "replug",
+                    title: String(localized: "RTL8127: unplug and replug the card"),
+                    body: String(localized: "Unplug and replug \(names) to use the RTL8127 driver.")
+                ))
+            }
+        }
+        return requests
+    }
+
+    private func loginNotification(identifier: String, title: String, body: String) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        return UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
     }
 
     /// Remove the driver, forget the settings and move the app to the Trash.
     func uninstallCompletely(installed: Bool) {
-        pendingUninstall = true
-        mode = nil
-        setLoginCheck(false)
-        if installed { deactivate() } else { finishUninstall() }
+        guard pendingOperation == nil else { return }
+        if installed { submit(.uninstall) } else { finishUninstall() }
     }
 
     private func finishUninstall() {
-        timer?.invalidate()
-        UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier ?? "net.wizzz.RTL8127App")
-        let app = Bundle.main.bundleURL
-        NSWorkspace.shared.recycle([app]) { _, error in
-            if let error { NSLog("RTL8127App: could not move the app to the Trash: %@", error.localizedDescription) }
-            DispatchQueue.main.async { NSApp.terminate(nil) }
+        state = .removing
+        setLaunchAtLogin(false)
+        NSWorkspace.shared.recycle([Bundle.main.bundleURL]) { [weak self] _, error in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if let error {
+                    self.state = .failed(error.localizedDescription)
+                } else {
+                    self.stopMonitoring()
+                    UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier ?? "net.wizzz.RTL8127App")
+                    NSApp.terminate(nil)
+                }
+            }
         }
     }
 
     func refreshHardware() {
         let found = Hardware.scan()
         if found != cards { cards = found }
-        // Card moved to this driver after a replug: the login check is done.
-        if AppDelegate.launchedAtLogin && replugNotified && !replugNeeded && cards.contains(where: { $0.usesOurDriver }) {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { NSApp.terminate(nil) }
-        }
+        if selectedCardID == nil { selectedCardID = found.first?.id }
     }
 
-    func activate() {
-        state = .installing
-        let request = OSSystemExtensionRequest.activationRequest(
-            forExtensionWithIdentifier: Self.dextIdentifier, queue: .main)
-        request.delegate = self
-        OSSystemExtensionManager.shared.submitRequest(request)
-    }
+    private func activate() { submit(.activate) }
 
-    func deactivate() {
-        state = .removing
-        let request = OSSystemExtensionRequest.deactivationRequest(
-            forExtensionWithIdentifier: Self.dextIdentifier, queue: .main)
+    func deactivate() { submit(.remove) }
+
+    private func submit(_ kind: DriverOperation) {
+        guard pendingOperation == nil else { return }
+        let request = kind == .activate
+            ? OSSystemExtensionRequest.activationRequest(forExtensionWithIdentifier: Self.dextIdentifier, queue: .main)
+            : OSSystemExtensionRequest.deactivationRequest(forExtensionWithIdentifier: Self.dextIdentifier, queue: .main)
+        let previousState = availableDriverUpdate != nil ? .enabled : state
+        pendingOperation = PendingOperation(request: request, kind: kind, previousState: previousState)
+        state = kind == .activate ? .installing : .removing
         request.delegate = self
         OSSystemExtensionManager.shared.submitRequest(request)
     }
@@ -390,22 +991,11 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
 
     // MARK: OSSystemExtensionRequestDelegate
 
-    func request(_ request: OSSystemExtensionRequest, foundProperties properties: [OSSystemExtensionProperties]) {
-        let installed = properties.contains { $0.isEnabled && !$0.isUninstalling }
-        if !hasAppleDriver {
-            activate()
-        } else if installed {
-            // Upgraded from macOS 26 (or chose jumbo earlier and reset):
-            // ask, unless the user already picked the system driver.
-            if mode == .system { deactivate() } else { state = .choiceNeeded }
-        } else {
-            state = .systemDriver
-        }
-    }
-
     func request(_ request: OSSystemExtensionRequest,
                  actionForReplacingExtension existing: OSSystemExtensionProperties,
                  withExtension ext: OSSystemExtensionProperties) -> OSSystemExtensionRequest.ReplacementAction {
+        guard let operation = pendingOperation, request === operation.request,
+              operation.kind == .activate else { return .cancel }
         NSLog("RTL8127App: replacing driver %@ (%@) with %@ (%@)",
               existing.bundleShortVersion, existing.bundleVersion,
               ext.bundleShortVersion, ext.bundleVersion)
@@ -413,59 +1003,112 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     }
 
     func requestNeedsUserApproval(_ request: OSSystemExtensionRequest) {
+        guard let operation = pendingOperation, request === operation.request,
+              operation.kind == .activate, state != .waitingForApproval else { return }
         state = .waitingForApproval
-        if !openedSettings { openedSettings = true; openSettings() }
+        openSettings()
     }
 
     func request(_ request: OSSystemExtensionRequest,
                  didFinishWithResult result: OSSystemExtensionRequest.Result) {
+        guard let operation = pendingOperation, request === operation.request else { return }
         NSLog("RTL8127App: request finished (%ld) in state %@", result.rawValue, String(describing: state))
-        if pendingUninstall { finishUninstall(); return }
-        let removed = (state == .removing)
-        switch result {
-        case .completed:
-            state = removed ? (hasAppleDriver ? .systemDriver : .checking) : .enabled
-            if removed && !hasAppleDriver { queryProperties() }
-        case .willCompleteAfterReboot:
-            state = .rebootRequired
-        @unknown default:
-            state = removed ? .systemDriver : .enabled
-        }
-        refreshHardware()
+        pendingOperation = nil
+        finish(operation.kind, afterRestart: result == .willCompleteAfterReboot)
     }
 
     func request(_ request: OSSystemExtensionRequest, didFailWithError error: Error) {
+        guard let operation = pendingOperation, request === operation.request else { return }
+        pendingOperation = nil
         let ns = error as NSError
         NSLog("RTL8127App: request failed in state %@: %@ (%@ %ld)",
               String(describing: state), ns.localizedDescription, ns.domain, ns.code)
-        if pendingUninstall { pendingUninstall = false }
-        if ns.domain == OSSystemExtensionErrorDomain,
-           ns.code == OSSystemExtensionError.requestCanceled.rawValue {
-            // Typical for a deactivation request the user canceled.
-            state = .enabled
+        if ns.domain == OSSystemExtensionErrorDomain && ns.code == OSSystemExtensionError.requestCanceled.rawValue {
+            state = operation.previousState == .checking ? .notInstalled : operation.previousState
+        } else if ns.domain == OSSystemExtensionErrorDomain && ns.code == OSSystemExtensionError.extensionNotFound.rawValue
+                    && operation.kind != .activate {
+            finish(operation.kind, afterRestart: false)
+        } else {
+            state = .failed(error.localizedDescription)
+        }
+    }
+
+    private func finish(_ operation: DriverOperation, afterRestart: Bool) {
+        availableDriverUpdate = nil
+        if operation == .switchToSystem { mode = .system }
+        if operation == .uninstall {
+            finishUninstall()
             return
         }
-        if ns.domain == OSSystemExtensionErrorDomain,
-           ns.code == OSSystemExtensionError.extensionNotFound.rawValue,
-           hasAppleDriver {
-            // Deactivating something that is not installed: nothing to do.
-            state = .systemDriver
-            return
+        if afterRestart {
+            state = .rebootRequired
+        } else {
+            state = operation == .activate ? .enabled : .notInstalled
         }
-        state = .failed(error.localizedDescription)
+        refreshHardware()
     }
 }
 
 // MARK: - UI
 
+private struct DriverUpdateView: View {
+    static let icon = "arrow.down.circle.fill"
+
+    let update: DriverUpdate
+    let later: () -> Void
+    let install: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: Self.icon)
+                    .font(.system(size: 29))
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Driver version mismatch")
+                        .font(.headline)
+                    Text("Update the enabled extension to the version bundled with this app.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 8) {
+                GridRow {
+                    Text("Enabled extension")
+                    Text(update.enabled.displayName).monospacedDigit()
+                }
+                GridRow {
+                    Text("Bundled extension")
+                    Text(update.bundled.displayName).monospacedDigit()
+                }
+            }
+            HStack {
+                Spacer()
+                Button("Later", action: later)
+                    .keyboardShortcut(.cancelAction)
+                Button("Update", action: install)
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .frame(width: 348, alignment: .leading)
+        .padding(22)
+    }
+}
+
 struct StatusRow<Detail: View>: View {
     let icon: String
     let color: Color
     let title: LocalizedStringKey
+    let titleSuffix: LocalizedStringKey?
     let detail: Detail
 
-    init(icon: String, color: Color, title: LocalizedStringKey, @ViewBuilder detail: () -> Detail) {
-        self.icon = icon; self.color = color; self.title = title; self.detail = detail()
+    init(icon: String, color: Color, title: LocalizedStringKey, titleSuffix: LocalizedStringKey? = nil,
+         @ViewBuilder detail: () -> Detail) {
+        self.icon = icon
+        self.color = color
+        self.title = title
+        self.titleSuffix = titleSuffix
+        self.detail = detail()
     }
 
     var body: some View {
@@ -475,7 +1118,15 @@ struct StatusRow<Detail: View>: View {
                 .foregroundStyle(color)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(title)
+                    if let titleSuffix {
+                        Text(verbatim: "-").accessibilityHidden(true)
+                        Text(titleSuffix)
+                    }
+                }
+                .font(.headline)
+                .accessibilityElement(children: .combine)
                 detail
             }
             Spacer(minLength: 0)
@@ -485,51 +1136,113 @@ struct StatusRow<Detail: View>: View {
 
 struct ContentView: View {
     @ObservedObject var manager: DriverManager
+    let setMenuBarMode: (Bool) -> Void
+    let reviewDriverUpdate: (DriverUpdate) -> Void
     @State private var confirmUninstall = false
+    @State private var detailsExpanded = false
+    @State private var linkOptionsExpanded = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("RTL8127 10GbE Driver").font(.title).bold()
-                Text("Realtek RTL8127 / RTL8127ATF (SFP+), RTL8126 and RTL8125 network cards.")
-                    .foregroundStyle(.secondary)
-            }
-
-            driverRow
-            Divider()
-            cardRow
-            Divider()
-            linkRow
-
-            HStack {
-                Link("Help and reporting", destination: URL(string: "https://github.com/stefb69/RTL812xLucy")!)
-                    .font(.footnote)
-                Spacer()
-                if manager.state == .enabled {
-                    Button("Remove driver…") { manager.deactivate() }
+        NavigationSplitView {
+            VStack(spacing: 0) {
+                if manager.cards.isEmpty {
+                    Text("No compatible interfaces")
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List(selection: Binding(
+                        get: { manager.selectedCardID },
+                        set: { if let id = $0 { manager.selectedCardID = id } }
+                    )) {
+                        ForEach(manager.cards) { card in
+                            Text(card.displayName)
+                                .tag(card.id)
+                        }
+                    }
+                }
+                Divider()
+                VStack(alignment: .leading, spacing: 10) {
+                    sidebarSwitch("Launch at Login", isOn: Binding(
+                        get: { manager.launchAtLogin },
+                        set: { manager.setLaunchAtLogin($0) }
+                    ))
+                    sidebarSwitch("Menu Bar Item", isOn: Binding(
+                        get: { manager.menuBarMode },
+                        set: setMenuBarMode
+                    ))
+                    Link("Help and reporting", destination: URL(string: "https://github.com/stefb69/RTL812xLucy")!)
                         .font(.footnote)
                 }
-                if manager.state == .enabled || manager.state == .systemDriver || manager.state == .choiceNeeded {
-                    Button("Uninstall completely…") { confirmUninstall = true }
-                        .font(.footnote)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .toggleStyle(.switch)
+                .padding(14)
             }
-            .padding(.top, 4)
+            .navigationSplitViewColumnWidth(min: 200, ideal: 240)
+        } detail: {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    driverRow
+                    if !manager.cards.isEmpty {
+                        Divider()
+                        cardRow
+                        linkRow
+                    }
+                    if let card = manager.selectedCard {
+                        Toggle("Include this interface in driver check on login", isOn: Binding(
+                            get: { manager.checksAtLogin(card) },
+                            set: { manager.setCheckAtLogin($0, for: card) }
+                        ))
+                        .toggleStyle(.checkbox)
+                        .disabled(!manager.launchAtLogin)
+                    }
+                    Divider()
+                    appActions
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(24)
+            }
+            .navigationTitle("RTL8127 10GbE Driver")
         }
-        .padding(24)
-        .frame(width: 520)
-        .onAppear { manager.start() }
+        .frame(minWidth: 660, minHeight: 390)
         .confirmationDialog("Uninstall the RTL8127 driver?", isPresented: $confirmUninstall, titleVisibility: .visible) {
             Button("Uninstall", role: .destructive) {
-                manager.uninstallCompletely(installed: manager.state != .systemDriver)
+                manager.uninstallCompletely(installed: manager.state != .notInstalled)
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This removes the driver and moves this app to the Trash. On macOS 27 and later the card keeps working with the macOS driver.")
+            Text("This removes the driver and moves this app to the Trash.")
         }
     }
 
-    // Step 1: the extension itself.
+    private func sidebarSwitch(_ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
+        HStack {
+            Text(title).accessibilityHidden(true)
+            Spacer(minLength: 8)
+            Toggle(title, isOn: isOn).labelsHidden()
+        }
+    }
+
+    private var appActions: some View {
+        HStack {
+            Spacer()
+            if manager.state == .enabled, let update = manager.availableDriverUpdate {
+                Button("Update Driver…") { reviewDriverUpdate(update) }
+                    .font(.footnote)
+            }
+            if manager.state == .enabled && !manager.shouldOfferDriverChoice {
+                Button("Remove Driver…") { manager.deactivate() }
+                    .font(.footnote)
+            }
+            if manager.state == .enabled || manager.state == .notInstalled {
+                Button("Uninstall Completely…") { confirmUninstall = true }
+                    .font(.footnote)
+            }
+        }
+    }
+
+    // The extension applies to all supported interfaces.
     @ViewBuilder private var driverRow: some View {
         switch manager.state {
         case .wrongLocation:
@@ -553,22 +1266,19 @@ struct ContentView: View {
                 HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Removing…") }
                     .foregroundStyle(.secondary)
             }
-        case .choiceNeeded:
-            StatusRow(icon: "questionmark.circle.fill", color: .orange, title: "macOS includes a driver for this card") {
-                Text("macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver still takes the card at startup, so you will have to unplug and replug the card after each boot; this app reminds you at login. Which one do you want to use?")
-                HStack {
-                    Button("Use the macOS driver") { manager.chooseSystemDriver(installed: true) }
-                        .buttonStyle(.borderedProminent)
-                    Button("Use this driver") { manager.chooseOurDriver() }
+        case .notInstalled:
+            if manager.canUseSystemDriver && manager.cards.allSatisfy(\.usesAppleDriver) {
+                StatusRow(icon: "checkmark.circle.fill", color: .green, title: "Using the macOS driver") {
+                    Text("This driver is not installed; macOS drives the card itself. Install it for jumbo frames (MTU up to 9000) or if the macOS driver gives you trouble.")
+                        .foregroundStyle(.secondary)
+                    Button("Use this driver instead…") { manager.chooseOurDriver() }
+                        .padding(.top, 4)
                 }
-                .padding(.top, 4)
-            }
-        case .systemDriver:
-            StatusRow(icon: "checkmark.circle.fill", color: .green, title: "Using the macOS driver") {
-                Text("This driver is not installed; macOS drives the card itself. Install it for jumbo frames (MTU up to 9000) or if the macOS driver gives you trouble.")
-                    .foregroundStyle(.secondary)
-                Button("Use this driver instead…") { manager.chooseOurDriver() }
-                    .padding(.top, 4)
+            } else {
+                StatusRow(icon: "circle.dotted", color: .secondary, title: "Driver not installed") {
+                    Button("Use this driver") { manager.chooseOurDriver() }
+                        .buttonStyle(.borderedProminent)
+                }
             }
         case .waitingForApproval:
             StatusRow(icon: "exclamationmark.circle.fill", color: .orange, title: "Driver needs your approval") {
@@ -578,15 +1288,32 @@ struct ContentView: View {
                     .padding(.top, 4)
             }
         case .enabled:
-            StatusRow(icon: "checkmark.circle.fill", color: .green, title: "Driver installed") {
-                if manager.hasAppleDriver {
-                    Text("The macOS driver takes the card at startup: unplug and replug the card after each boot to use this driver.")
+            let mismatch = manager.availableDriverUpdate != nil
+            let offerChoice = manager.shouldOfferDriverChoice
+            let title: LocalizedStringKey = if mismatch {
+                "Driver installed - version mismatch"
+            } else if offerChoice {
+                "macOS includes a driver for this card"
+            } else {
+                "Driver installed"
+            }
+            StatusRow(icon: mismatch ? DriverUpdateView.icon : (offerChoice ? "questionmark.circle.fill" : "checkmark.circle.fill"),
+                      color: mismatch ? .accentColor : (offerChoice ? .orange : .green),
+                      title: title) {
+                if offerChoice {
+                    Text("macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver. The app can remind you at login. Which driver do you want to use?")
+                    HStack {
+                        Button("Use the macOS driver") { manager.chooseSystemDriver() }
+                            .buttonStyle(.borderedProminent)
+                        Button("Use this driver") { manager.chooseOurDriver() }
+                    }
+                    .padding(.top, 4)
+                } else if manager.cards.isEmpty {
+                    Text("Connect a compatible adapter to view its status.")
                         .foregroundStyle(.secondary)
-                    Toggle("Check at login and remind me", isOn: Binding(
-                        get: { manager.loginCheckEnabled },
-                        set: { manager.setLoginCheck($0) }))
-                        .toggleStyle(.checkbox)
-                        .font(.footnote)
+                } else if manager.canUseSystemDriver {
+                    Text("The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver.")
+                        .foregroundStyle(.secondary)
                 } else {
                     Text("Loads automatically whenever a supported card is connected.")
                         .foregroundStyle(.secondary)
@@ -594,16 +1321,19 @@ struct ContentView: View {
             }
         case .rebootRequired:
             StatusRow(icon: "arrow.clockwise.circle.fill", color: .orange, title: "Restart required") {
-                Text("The driver will be active after you restart your Mac.")
+                Text("Restart your Mac to finish applying the driver change.")
             }
         case .failed(let message):
             StatusRow(icon: "xmark.circle.fill", color: .red, title: "Installation failed") {
                 Text(message).font(.footnote.monospaced())
                 HStack {
-                    Button("Try again") { manager.activate() }
-                    if manager.hasAppleDriver {
-                        // Always leave a way back to Apple's driver.
-                        Button("Use the macOS driver") { manager.chooseSystemDriver(installed: true) }
+                    if let update = manager.availableDriverUpdate {
+                        Button("Update Driver…") { reviewDriverUpdate(update) }
+                    } else {
+                        Button("Try again") { manager.retryDriverCheck() }
+                    }
+                    if manager.canUseSystemDriver {
+                        Button("Use the macOS driver") { manager.chooseSystemDriver() }
                     }
                 }
                 .padding(.top, 4)
@@ -613,7 +1343,7 @@ struct ContentView: View {
 
     // Step 2: is a card present, and is the driver attached to it.
     @ViewBuilder private var cardRow: some View {
-        if let card = manager.cards.first {
+        if let card = manager.selectedCard {
             let attached = card.driver != nil
             let replug = card.usesAppleDriver && manager.mode == .ours
             StatusRow(icon: replug ? "exclamationmark.circle.fill" : (attached ? "checkmark.circle.fill" : "circle.dotted"),
@@ -625,7 +1355,7 @@ struct ContentView: View {
                 } else if card.usesAppleDriver {
                     Text("Connected via \(card.location), handled by the macOS driver.")
                         .foregroundStyle(.secondary)
-                } else if attached && manager.state == .systemDriver {
+                } else if card.usesOurDriver && manager.state == .notInstalled && manager.canUseSystemDriver {
                     Text("Connected via \(card.location), still attached to this driver. Unplug and replug the card so macOS takes it over.")
                         .foregroundStyle(.secondary)
                 } else if attached {
@@ -638,10 +1368,11 @@ struct ContentView: View {
                     Text("Connected via \(card.location). Finish the driver installation above.")
                         .foregroundStyle(.secondary)
                 }
+                CardDetails(card: card, isExpanded: $detailsExpanded).id(card.id)
             }
         } else {
-            StatusRow(icon: "circle.dotted", color: .secondary, title: "No card detected") {
-                Text("Plug in the card (or the Thunderbolt enclosure holding it). It will show up here automatically.")
+            StatusRow(icon: "circle.dotted", color: .secondary, title: "Interface unavailable") {
+                Text("Select a compatible interface or reconnect the selected adapter.")
                     .foregroundStyle(.secondary)
             }
         }
@@ -649,47 +1380,186 @@ struct ContentView: View {
 
     // Step 3: the network link.
     @ViewBuilder private var linkRow: some View {
-        if let card = manager.cards.first, card.driver != nil {
-            let up = card.linkUp ?? false
-            StatusRow(icon: up ? "network" : "network.slash",
-                      color: up ? .green : .orange,
-                      title: up ? "Link up" : "No link") {
-                if up {
-                    HStack(spacing: 6) {
-                        if let mbps = card.speedMbps { Text(speedText(mbps)).bold() }
-                        if let name = card.interface { Text("· \(name)") }
-                        if let ip = card.ipv4 { Text("· \(ip)") }
+        if let card = manager.selectedCard {
+            let up = card.linkUp
+            let speed = up == true ? card.speedMbps : nil
+            StatusRow(icon: up == false ? "network.slash" : "network",
+                      color: up == true ? .green : (up == false ? .orange : .secondary),
+                      title: up == true ? "Link up" : (up == false ? "No link" : "Network"),
+                      titleSuffix: speed.map(speedText)) {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let mtu = card.mtu {
+                        Text("MTU \(String(mtu))").bold()
                     }
-                    .foregroundStyle(.secondary)
+                    if card.interface != nil || card.macAddress != nil || card.ipv4 != nil {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 8) { linkAddresses(card) }
+                            VStack(alignment: .leading, spacing: 4) { linkAddresses(card) }
+                        }
+                    }
+                }
+                .foregroundStyle(.secondary)
+
+                if up == true {
                     Text("Configure it like any Ethernet port in System Settings › Network.")
                         .font(.footnote).foregroundStyle(.secondary)
-                } else {
+                } else if up == false {
                     Text("Check the cable, the SFP+ module or DAC, and the switch port.")
                         .foregroundStyle(.secondary)
+                } else {
+                    Text("Link status appears once a driver is attached to a card.")
+                        .foregroundStyle(.secondary)
+                }
+                if card.interface != nil {
+                    DisclosureGroup("Link Options", isExpanded: $linkOptionsExpanded) {
+                        linkOptions(card.linkOptions)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 4)
+                    }
+                    .font(.footnote)
                 }
             }
-        } else {
-            StatusRow(icon: "network", color: .secondary, title: "Network") {
-                Text("Link status appears once a driver is attached to a card.")
-                    .foregroundStyle(.secondary)
-            }
         }
+    }
+
+    @ViewBuilder private func linkOptions(_ options: [String]?) -> some View {
+        if let options, !options.isEmpty {
+            Text(options.joined(separator: ", "))
+                .monospaced()
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+        } else if options != nil {
+            Text("No link options enabled.")
+                .foregroundStyle(.secondary)
+        } else {
+            Text("Link options unavailable.")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder private func linkAddresses(_ card: CardInfo) -> some View {
+        if let name = card.interface { Text(name).textSelection(.enabled) }
+        if let mac = card.macAddress { Text(mac).monospaced().textSelection(.enabled) }
+        if let ip = card.ipv4 { Text(ip).monospaced().textSelection(.enabled) }
     }
 
     private func speedText(_ mbps: Int) -> LocalizedStringKey {
-        mbps >= 1000 ? "\(mbps / 1000) Gbit/s" : "\(mbps) Mbit/s"
+        guard mbps >= 1000 else { return "\(mbps) Mbit/s" }
+        let gbps = (Double(mbps) / 1000).formatted(.number.precision(.fractionLength(0...3)))
+        return "\(gbps) Gbit/s"
     }
 }
 
-@main
-struct RTL8127App: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var manager = DriverManager()
 
-    var body: some Scene {
-        WindowGroup {
-            ContentView(manager: manager)
+private struct CardDetails: View {
+    let card: CardInfo
+    @Binding var isExpanded: Bool
+    @State private var pathFormat: PathFormat = .address
+
+    private struct CycleButtonStyle: ButtonStyle {
+        private static let symbolName: String = {
+            let symbol = "arrow.trianglehead.2.clockwise.rotate.90"
+            return NSImage(systemSymbolName: symbol, accessibilityDescription: nil) != nil
+                ? symbol : "arrow.triangle.2.circlepath"
+        }()
+
+        func makeBody(configuration: Configuration) -> some View {
+            Image(systemName: Self.symbolName)
+                .font(.system(size: 11, weight: .semibold))
+                .background {
+                    if configuration.isPressed {
+                        Circle()
+                            .fill(.primary.opacity(0.14))
+                            .frame(width: 14, height: 14)
+                            .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+                    }
+                }
+                .offset(y: -1)
+                .frame(width: 16, height: 12)
+                .contentShape(Rectangle())
         }
-        .windowResizability(.contentSize)
+    }
+
+    private enum PathFormat: CaseIterable, Hashable {
+        case address, pci, registry, named
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .address: "PCI Bus Address"
+            case .pci: "PCI Path"
+            case .registry: "IORegistry Path"
+            case .named: "Named PCI Path"
+            }
+        }
+    }
+
+    private func path(for format: PathFormat) -> String? {
+        switch format {
+        case .address: card.pciAddress
+        case .pci: card.pciPath
+        case .registry: card.registryPath
+        case .named: card.namedPCIPath
+        }
+    }
+
+    var body: some View {
+        let formats = PathFormat.allCases.filter { path(for: $0) != nil }
+        // The IORegistry path is always available.
+        let index = formats.firstIndex(of: pathFormat) ?? 0
+        let format = formats[index]
+
+        return DisclosureGroup("Details", isExpanded: $isExpanded) {
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
+                GridRow {
+                    Text("Vendor ID")
+                    Text(String(format: "0x%04x", Int(card.vendorID))).monospaced().textSelection(.enabled)
+                }
+                GridRow {
+                    Text("Device ID")
+                    Text(String(format: "0x%04x", Int(card.deviceID))).monospaced().textSelection(.enabled)
+                }
+                GridRow(alignment: .top) {
+                    HStack(alignment: .top, spacing: 5) {
+                        ZStack(alignment: .leading) {
+                            // Reserve room for the widest translated heading in every format.
+                            ForEach(PathFormat.allCases, id: \.self) { candidate in
+                                Text(candidate.title).hidden().accessibilityHidden(true)
+                            }
+                            Text(format.title)
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+
+                        if formats.count > 1 {
+                            Button("Cycle device path format") {
+                                pathFormat = formats[(index + 1) % formats.count]
+                            }
+                            .buttonStyle(CycleButtonStyle())
+                            .accessibilityLabel("Cycle device path format")
+                            .help("Cycle device path format")
+                        }
+                    }
+                    pathText(path(for: format) ?? card.registryPath)
+                        .textSelection(.enabled)
+                }
+                if let driver = card.driver {
+                    GridRow {
+                        Text("Driver")
+                        Text(driver).monospaced().textSelection(.enabled)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .font(.footnote)
+    }
+
+    private func pathText(_ path: String) -> some View {
+        Text(path)
+            .monospaced()
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -1,2055 +1,3452 @@
 {
-  "sourceLanguage": "en",
-  "version": "1.0",
-  "strings": {
-    "RTL8127 10GbE Driver": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pilote RTL8127 10GbE"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ detected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ erkannt"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127 10GbE-Treiber"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ detectada"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controlador RTL8127 10GbE"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ détectée"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Driver RTL8127 10GbE"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ rilevata"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127 10GbE ドライバ"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を検出"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127 10GbE 驱动"
-          }
-        }
-      }
-    },
-    "Realtek RTL8127 / RTL8127ATF (SFP+), RTL8126 and RTL8125 network cards.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cartes réseau Realtek RTL8127 / RTL8127ATF (SFP+), RTL8126 et RTL8125."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Realtek RTL8127 / RTL8127ATF (SFP+), RTL8126 und RTL8125 Netzwerkkarten."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tarjetas de red Realtek RTL8127 / RTL8127ATF (SFP+), RTL8126 y RTL8125."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schede di rete Realtek RTL8127 / RTL8127ATF (SFP+), RTL8126 e RTL8125."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Realtek RTL8127 / RTL8127ATF (SFP+)、RTL8126、RTL8125 ネットワークカード。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Realtek RTL8127 / RTL8127ATF (SFP+)、RTL8126 和 RTL8125 网卡。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测到 %@"
           }
         }
       }
     },
-    "Help and reporting": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aide et signalement"
+    "%@ Gbit/s" : {
+      "shouldTranslate" : false
+    },
+    "%lld Mbit/s" : {
+      "shouldTranslate" : false
+    },
+    "About RTL8127App" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über RTL8127App"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hilfe und Fehlerberichte"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca de RTL8127App"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ayuda e informes"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de RTL8127App"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aiuto e segnalazioni"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informazioni su RTL8127App"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ヘルプと報告"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127App について"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "帮助与反馈"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于 RTL8127App"
           }
         }
       }
     },
-    "Remove driver…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retirer le pilote…"
+    "Cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Treiber entfernen …"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quitar el controlador…"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rimuovi driver…"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ドライバを削除…"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移除驱动…"
-          }
-        }
-      }
-    },
-    "Driver": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pilote"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Treiber"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controlador"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Driver"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ドライバ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "驱动"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
           }
         }
       }
     },
-    "Checking…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification…"
+    "Check the cable, the SFP+ module or DAC, and the switch port." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe das Kabel, das SFP+-Modul bzw. DAC und den Switch-Port."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wird geprüft …"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba el cable, el módulo SFP+ o DAC y el puerto del switch."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprobando…"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez le câble, le module SFP+ ou DAC, et le port du switch."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verifica in corso…"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla il cavo, il modulo SFP+ o DAC e la porta dello switch."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "確認中…"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ケーブル、SFP+ モジュールまたは DAC、スイッチのポートを確認してください。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在检查…"
-          }
-        }
-      }
-    },
-    "Installing…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installation…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wird installiert …"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instalando…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installazione…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "インストール中…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在安装…"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查线缆、SFP+ 模块或 DAC，以及交换机端口。"
           }
         }
       }
     },
-    "Driver needs your approval": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le pilote attend votre autorisation"
+    "Checking…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird geprüft …"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Treiber benötigt deine Zustimmung"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando…"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El controlador necesita tu autorización"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification…"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il driver richiede la tua autorizzazione"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica in corso…"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ドライバの許可が必要です"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認中…"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "驱动需要你的允许"
-          }
-        }
-      }
-    },
-    "macOS asks you to allow it once. In System Settings, turn on the switch next to **RTL8127App**, then come back here.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS demande votre accord une seule fois. Dans Réglages Système, activez l'interrupteur à côté de **RTL8127App**, puis revenez ici."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS fragt einmalig um Erlaubnis. Aktiviere in den Systemeinstellungen den Schalter neben **RTL8127App** und komm dann hierher zurück."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS pide tu permiso una sola vez. En Ajustes del Sistema, activa el interruptor junto a **RTL8127App** y vuelve aquí."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS chiede il permesso una sola volta. In Impostazioni di Sistema, attiva l'interruttore accanto a **RTL8127App**, poi torna qui."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS が一度だけ許可を求めます。システム設定で **RTL8127App** の横のスイッチをオンにして、ここに戻ってください。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS 只会询问一次。请在系统设置中打开 **RTL8127App** 旁边的开关，然后回到这里。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查…"
           }
         }
       }
     },
-    "Open System Settings": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir Réglages Système"
+    "Close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Systemeinstellungen öffnen"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir Ajustes del Sistema"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri Impostazioni di Sistema"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "システム設定を開く"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开系统设置"
-          }
-        }
-      }
-    },
-    "Driver installed": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pilote installé"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Treiber installiert"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controlador instalado"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Driver installato"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ドライバはインストール済み"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "驱动已安装"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
           }
         }
       }
     },
-    "Loads automatically whenever a supported card is connected.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se charge automatiquement dès qu'une carte compatible est branchée."
+    "Configure it like any Ethernet port in System Settings › Network." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguriere sie wie jeden Ethernet-Anschluss unter Systemeinstellungen › Netzwerk."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wird automatisch geladen, sobald eine unterstützte Karte angeschlossen ist."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configúrala como cualquier puerto Ethernet en Ajustes del Sistema › Red."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se carga automáticamente cuando se conecta una tarjeta compatible."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez-la comme n'importe quel port Ethernet dans Réglages Système › Réseau."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si carica automaticamente quando viene collegata una scheda supportata."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurala come qualsiasi porta Ethernet in Impostazioni di Sistema › Rete."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "対応カードを接続すると自動的に読み込まれます。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定 › ネットワークで、通常の Ethernet ポートと同じように設定してください。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "连接受支持的网卡时会自动加载。"
-          }
-        }
-      }
-    },
-    "Restart required": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redémarrage nécessaire"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neustart erforderlich"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Es necesario reiniciar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riavvio necessario"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再起動が必要です"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "需要重新启动"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在系统设置 › 网络中像普通以太网端口一样进行配置。"
           }
         }
       }
     },
-    "The driver will be active after you restart your Mac.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le pilote sera actif après le redémarrage du Mac."
+    "Connect a compatible adapter to view its status." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe einen kompatiblen Adapter an, um seinen Status anzuzeigen."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Treiber ist nach dem Neustart des Mac aktiv."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta un adaptador compatible para consultar su estado."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El controlador estará activo tras reiniciar el Mac."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez un adaptateur compatible pour afficher son état."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il driver sarà attivo dopo il riavvio del Mac."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collega un adattatore compatibile per visualizzarne lo stato."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac を再起動するとドライバが有効になります。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応するアダプターを接続すると、状態を確認できます。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新启动 Mac 后驱动即可生效。"
-          }
-        }
-      }
-    },
-    "Installation failed": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Échec de l'installation"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installation fehlgeschlagen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Error de instalación"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installazione non riuscita"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "インストールに失敗しました"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "安装失败"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接兼容的适配器即可查看其状态。"
           }
         }
       }
     },
-    "Try again": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réessayer"
+    "Connected via %@, driver attached." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden über %@, Treiber aktiv."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erneut versuchen"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectada por %@, controlador activo."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reintentar"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branchée en %@, pilote actif."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riprova"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegata via %@, driver attivo."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再試行"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ で接続、ドライバは動作中。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重试"
-          }
-        }
-      }
-    },
-    "%@ detected": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ détectée"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ erkannt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ detectada"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ rilevata"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ を検出"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "检测到 %@"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 %@ 连接，驱动已加载。"
           }
         }
       }
     },
-    "Connected via %@, driver attached.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branchée en %@, pilote actif."
+    "Connected via %@, handled by the macOS driver." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden über %@, vom Treiber von macOS gesteuert."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbunden über %@, Treiber aktiv."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectada por %@, gestionada por el controlador de macOS."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectada por %@, controlador activo."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branchée en %@, gérée par le pilote de macOS."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collegata via %@, driver attivo."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegata via %@, gestita dal driver di macOS."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ で接続、ドライバは動作中。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ で接続、macOS のドライバが制御中。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通过 %@ 连接，驱动已加载。"
-          }
-        }
-      }
-    },
-    "Connected via %@. Driver not attached yet — this can take a few seconds. If it stays like this, unplug and replug the card.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branchée en %@. Le pilote n'est pas encore attaché, cela peut prendre quelques secondes. Si rien ne change, débranchez et rebranchez la carte."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbunden über %@. Der Treiber ist noch nicht verbunden, das kann einige Sekunden dauern. Falls sich nichts ändert, Karte ab- und wieder anstecken."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectada por %@. El controlador aún no está asociado; puede tardar unos segundos. Si no cambia, desconecta y vuelve a conectar la tarjeta."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collegata via %@. Il driver non è ancora collegato, può richiedere qualche secondo. Se non cambia nulla, scollega e ricollega la scheda."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ で接続。ドライバはまだ接続されていません。数秒かかることがあります。変わらない場合はカードを抜き差ししてください。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通过 %@ 连接。驱动尚未加载，可能需要几秒钟。如果一直如此，请拔下并重新插入网卡。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 %@ 连接，由 macOS 驱动管理。"
           }
         }
       }
     },
-    "Connected via %@. Finish the driver installation above.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branchée en %@. Terminez d'abord l'installation du pilote ci-dessus."
+    "Connected via %@, held by the macOS driver. Unplug and replug the card to switch to this driver." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden über %@, vom Treiber von macOS belegt. Stecken Sie die Karte ab und wieder an, um zu diesem Treiber zu wechseln."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbunden über %@. Schließe zuerst die Treiberinstallation oben ab."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectada por %@, retenida por el controlador de macOS. Desconecte y vuelva a conectar la tarjeta para cambiar a este controlador."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectada por %@. Termina primero la instalación del controlador."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branchée en %@, tenue par le pilote de macOS. Débranchez et rebranchez la carte pour passer à ce pilote."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collegata via %@. Completa prima l'installazione del driver qui sopra."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegata via %@, tenuta dal driver di macOS. Scollega e ricollega la scheda per passare a questo driver."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ で接続。先に上のドライバのインストールを完了してください。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ で接続、macOS のドライバが保持しています。このドライバに切り替えるにはカードを抜き差ししてください。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通过 %@ 连接。请先完成上方的驱动安装。"
-          }
-        }
-      }
-    },
-    "No card detected": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune carte détectée"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Karte erkannt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se detecta ninguna tarjeta"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessuna scheda rilevata"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カードが見つかりません"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未检测到网卡"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 %@ 连接，当前由 macOS 驱动占用。请拔插一次网卡以切换到本驱动。"
           }
         }
       }
     },
-    "Plug in the card (or the Thunderbolt enclosure holding it). It will show up here automatically.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branchez la carte (ou le boîtier Thunderbolt qui la contient). Elle apparaîtra ici automatiquement."
+    "Connected via %@, still attached to this driver. Unplug and replug the card so macOS takes it over." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden über %@, noch an diesen Treiber gebunden. Ziehen Sie die Karte ab und stecken Sie sie wieder ein, damit macOS sie übernimmt."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schließe die Karte an (oder das Thunderbolt-Gehäuse, in dem sie steckt). Sie erscheint hier automatisch."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectada por %@, aún vinculada a este controlador. Desconecte y vuelva a conectar la tarjeta para que macOS la gestione."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conecta la tarjeta (o la caja Thunderbolt que la contiene). Aparecerá aquí automáticamente."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branchée en %@, encore rattachée à ce pilote. Débranchez et rebranchez la carte pour que macOS la prenne en charge."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collega la scheda (o il box Thunderbolt che la contiene). Comparirà qui automaticamente."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegata via %@, ancora legata a questo driver. Scollega e ricollega la scheda perché macOS la prenda in carico."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カード（またはカードを収めた Thunderbolt エンクロージャ）を接続してください。ここに自動的に表示されます。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ で接続、まだこのドライバに接続されています。macOS に切り替えるにはカードを抜き差ししてください。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请插入网卡（或装有网卡的雷雳扩展盒），它会自动显示在这里。"
-          }
-        }
-      }
-    },
-    "Link up": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lien établi"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbindung aktiv"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enlace activo"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collegamento attivo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リンク確立"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "链路已连接"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 %@ 连接，仍由本驱动管理。请拔下并重新插入网卡，以便由 macOS 接管。"
           }
         }
       }
     },
-    "No link": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas de lien"
+    "Connected via %@. Driver not attached yet — this can take a few seconds. If it stays like this, unplug and replug the card." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden über %@. Der Treiber ist noch nicht verbunden, das kann einige Sekunden dauern. Falls sich nichts ändert, Karte ab- und wieder anstecken."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Verbindung"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectada por %@. El controlador aún no está asociado; puede tardar unos segundos. Si no cambia, desconecta y vuelve a conectar la tarjeta."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin enlace"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branchée en %@. Le pilote n'est pas encore attaché, cela peut prendre quelques secondes. Si rien ne change, débranchez et rebranchez la carte."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun collegamento"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegata via %@. Il driver non è ancora collegato, può richiedere qualche secondo. Se non cambia nulla, scollega e ricollega la scheda."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リンクなし"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ で接続。ドライバはまだ接続されていません。数秒かかることがあります。変わらない場合はカードを抜き差ししてください。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无链路"
-          }
-        }
-      }
-    },
-    "Configure it like any Ethernet port in System Settings › Network.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurez-la comme n'importe quel port Ethernet dans Réglages Système › Réseau."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konfiguriere sie wie jeden Ethernet-Anschluss unter Systemeinstellungen › Netzwerk."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configúrala como cualquier puerto Ethernet en Ajustes del Sistema › Red."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configurala come qualsiasi porta Ethernet in Impostazioni di Sistema › Rete."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "システム設定 › ネットワークで、通常の Ethernet ポートと同じように設定してください。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在系统设置 › 网络中像普通以太网端口一样进行配置。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 %@ 连接。驱动尚未加载，可能需要几秒钟。如果一直如此，请拔下并重新插入网卡。"
           }
         }
       }
     },
-    "Check the cable, the SFP+ module or DAC, and the switch port.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifiez le câble, le module SFP+ ou DAC, et le port du switch."
+    "Connected via %@. Finish the driver installation above." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden über %@. Schließe zuerst die Treiberinstallation oben ab."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prüfe das Kabel, das SFP+-Modul bzw. DAC und den Switch-Port."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectada por %@. Termina primero la instalación del controlador."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprueba el cable, el módulo SFP+ o DAC y el puerto del switch."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branchée en %@. Terminez d'abord l'installation du pilote ci-dessus."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controlla il cavo, il modulo SFP+ o DAC e la porta dello switch."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegata via %@. Completa prima l'installazione del driver qui sopra."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ケーブル、SFP+ モジュールまたは DAC、スイッチのポートを確認してください。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ で接続。先に上のドライバのインストールを完了してください。"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请检查线缆、SFP+ 模块或 DAC，以及交换机端口。"
-          }
-        }
-      }
-    },
-    "Network": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réseau"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Netzwerk"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Red"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rete"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ネットワーク"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "网络"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 %@ 连接。请先完成上方的驱动安装。"
           }
         }
       }
     },
-    "%lld Gbit/s": {
-      "shouldTranslate": false
-    },
-    "%lld Mbit/s": {
-      "shouldTranslate": false
-    },
-    "· %@": {
-      "shouldTranslate": false
-    },
-    "Move this app to Applications": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacez cette app dans Applications"
+    "Copy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verschiebe diese App in den Programme-Ordner"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mueve esta app a Aplicaciones"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sposta questa app in Applicazioni"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このアプリをアプリケーションフォルダに移動してください"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピー"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请将此应用移到“应用程序”文件夹"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制"
           }
         }
       }
     },
-    "macOS only installs drivers from apps located in the Applications folder.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS n'installe les pilotes que depuis une app située dans le dossier Applications."
+    "Cycle device path format" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format des Gerätepfads wechseln"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS installiert Treiber nur aus Apps im Programme-Ordner."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar el formato de la ruta del dispositivo"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS solo instala controladores desde apps situadas en la carpeta Aplicaciones."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer le format du chemin du périphérique"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS installa i driver solo da app che si trovano nella cartella Applicazioni."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia il formato del percorso del dispositivo"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS はアプリケーションフォルダ内のアプリからのみドライバをインストールします。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デバイスパスの形式を切り替え"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS 只会从“应用程序”文件夹中的应用安装驱动。"
-          }
-        }
-      }
-    },
-    "Move to Applications": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacer dans Applications"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Programme verschieben"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mover a Aplicaciones"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sposta in Applicazioni"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アプリケーションに移動"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移到“应用程序”"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换设备路径格式"
           }
         }
       }
     },
-    "Removing…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suppression…"
+    "Details" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wird entfernt…"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalles"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eliminando…"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détails"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rimozione…"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dettagli"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "削除中…"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在移除…"
-          }
-        }
-      }
-    },
-    "Uninstall completely…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désinstaller complètement…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vollständig deinstallieren…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desinstalar por completo…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disinstalla completamente…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完全にアンインストール…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完全卸载…"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详细信息"
           }
         }
       }
     },
-    "Uninstall the RTL8127 driver?": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désinstaller le pilote RTL8127 ?"
+    "Device ID" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte-ID"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127-Treiber deinstallieren?"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID del dispositivo"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Desinstalar el controlador RTL8127?"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID du périphérique"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disinstallare il driver RTL8127?"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID dispositivo"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127 ドライバをアンインストールしますか？"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デバイスID"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要卸载 RTL8127 驱动吗？"
-          }
-        }
-      }
-    },
-    "Uninstall": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désinstaller"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deinstallieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desinstalar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disinstalla"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アンインストール"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "卸载"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备 ID"
           }
         }
       }
     },
-    "Cancel": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annuler"
+    "Driver" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treiber"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abbrechen"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlador"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilote"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annulla"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driver"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キャンセル"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバ"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "取消"
-          }
-        }
-      }
-    },
-    "This removes the driver and moves this app to the Trash. On macOS 27 and later the card keeps working with the macOS driver.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le pilote est retiré et cette app est placée dans la Corbeille. Sur macOS 27 et ultérieur, la carte continue de fonctionner avec le pilote de macOS."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Treiber wird entfernt und diese App in den Papierkorb gelegt. Ab macOS 27 funktioniert die Karte weiter mit dem Treiber von macOS."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se elimina el controlador y esta app se mueve a la Papelera. En macOS 27 o posterior, la tarjeta sigue funcionando con el controlador de macOS."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il driver viene rimosso e questa app spostata nel Cestino. Su macOS 27 e successivi la scheda continua a funzionare con il driver di macOS."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ドライバを削除し、このアプリをゴミ箱に移動します。macOS 27 以降では、カードは macOS 標準のドライバで引き続き動作します。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将移除驱动并把此应用移到废纸篓。在 macOS 27 及更高版本上，网卡将继续使用 macOS 自带的驱动工作。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驱动"
           }
         }
       }
     },
-    "macOS includes a driver for this card": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS inclut un pilote pour cette carte"
+    "Driver installed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treiber installiert"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS enthält einen Treiber für diese Karte"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlador instalado"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS incluye un controlador para esta tarjeta"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilote installé"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS include un driver per questa scheda"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driver installato"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS にこのカード用ドライバが含まれています"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバはインストール済み"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS 自带此网卡的驱动"
-          }
-        }
-      }
-    },
-    "Use the macOS driver": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utiliser le pilote de macOS"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Treiber von macOS verwenden"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar el controlador de macOS"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa il driver di macOS"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS のドライバを使う"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "使用 macOS 驱动"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驱动已安装"
           }
         }
       }
     },
-    "Using the macOS driver": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pilote de macOS utilisé"
+    "Driver installed - version mismatch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treiber installiert – abweichende Version"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Treiber von macOS wird verwendet"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlador instalado - las versiones no coinciden"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usando el controlador de macOS"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilote installé – versions différentes"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In uso il driver di macOS"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driver installato - le versioni non corrispondono"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS のドライバを使用中"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバはインストール済みですが、バージョンが一致しません"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在使用 macOS 驱动"
-          }
-        }
-      }
-    },
-    "Connected via %@, handled by the macOS driver.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branchée en %@, gérée par le pilote de macOS."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbunden über %@, vom Treiber von macOS gesteuert."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectada por %@, gestionada por el controlador de macOS."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collegata via %@, gestita dal driver di macOS."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ で接続、macOS のドライバが制御中。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通过 %@ 连接，由 macOS 驱动管理。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驱动程序已安装 - 版本不一致"
           }
         }
       }
     },
-    "Connected via %@, still attached to this driver. Unplug and replug the card so macOS takes it over.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branchée en %@, encore rattachée à ce pilote. Débranchez et rebranchez la carte pour que macOS la prenne en charge."
+    "Driver needs your approval" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Treiber benötigt deine Zustimmung"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbunden über %@, noch an diesen Treiber gebunden. Ziehen Sie die Karte ab und stecken Sie sie wieder ein, damit macOS sie übernimmt."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El controlador necesita tu autorización"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectada por %@, aún vinculada a este controlador. Desconecte y vuelva a conectar la tarjeta para que macOS la gestione."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le pilote attend votre autorisation"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collegata via %@, ancora legata a questo driver. Scollega e ricollega la scheda perché macOS la prenda in carico."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il driver richiede la tua autorizzazione"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ で接続、まだこのドライバに接続されています。macOS に切り替えるにはカードを抜き差ししてください。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバの許可が必要です"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通过 %@ 连接，仍由本驱动管理。请拔下并重新插入网卡，以便由 macOS 接管。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驱动需要你的允许"
           }
         }
       }
     },
-    "Link status appears once a driver is attached to a card.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'état du lien apparaît dès qu'un pilote est rattaché à une carte."
+    "Driver not installed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treiber nicht installiert"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Verbindungsstatus erscheint, sobald ein Treiber an eine Karte gebunden ist."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlador sin instalar"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El estado del enlace aparece cuando un controlador está vinculado a una tarjeta."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilote non installé"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo stato del collegamento appare quando un driver è collegato a una scheda."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driver non installato"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ドライバがカードに接続されるとリンク状態が表示されます。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバがインストールされていません"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "驱动连接到网卡后将显示链路状态。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驱动程序未安装"
           }
         }
       }
     },
-    "macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver still takes the card at startup, so you will have to unplug and replug the card after each boot; this app reminds you at login. Which one do you want to use?": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS 27 et ultérieur incluent leur propre pilote pour les cartes Realtek RTL8125, RTL8126 et RTL8127. Ce pilote ajoute les trames jumbo (MTU jusqu'à 9000) et peut le remplacer. Le pilote de macOS prend toutefois la carte au démarrage : il faudra débrancher et rebrancher la carte après chaque démarrage, cette app vous le rappelle à l'ouverture de session. Lequel voulez-vous utiliser ?"
+    "Edit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS 27 und neuer bringen einen eigenen Treiber für Realtek RTL8125-, RTL8126- und RTL8127-Karten mit. Dieser Treiber ergänzt Jumbo-Frames (MTU bis 9000) und kann ihn ersetzen. Beim Start übernimmt jedoch weiterhin der Treiber von macOS die Karte; Sie müssen sie nach jedem Start ab- und wieder anstecken, diese App erinnert Sie bei der Anmeldung daran. Welchen möchten Sie verwenden?"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS 27 y posteriores incluyen su propio controlador para las tarjetas Realtek RTL8125, RTL8126 y RTL8127. Este controlador añade tramas jumbo (MTU hasta 9000) y puede sustituirlo. El controlador de macOS sigue tomando la tarjeta al arrancar, así que tendrá que desconectarla y volver a conectarla tras cada arranque; esta app se lo recuerda al iniciar sesión. ¿Cuál desea usar?"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS 27 e successivi includono un proprio driver per le schede Realtek RTL8125, RTL8126 e RTL8127. Questo driver aggiunge i jumbo frame (MTU fino a 9000) e può sostituirlo. All'avvio però la scheda viene presa dal driver di macOS: dovrai scollegarla e ricollegarla dopo ogni avvio, questa app te lo ricorda all'accesso. Quale vuoi usare?"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS 27 以降には Realtek RTL8125、RTL8126、RTL8127 カード用のドライバが標準で含まれています。このドライバはジャンボフレーム（MTU 最大 9000）に対応し、標準ドライバの代わりに使えます。ただし起動時には macOS のドライバがカードを先に取得するため、起動のたびにカードの抜き差しが必要です。このアプリがログイン時にお知らせします。どちらを使いますか？"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS 27 及更高版本自带 Realtek RTL8125、RTL8126 和 RTL8127 网卡的驱动。本驱动增加巨型帧支持（MTU 最高 9000），可以替代它。但开机时 macOS 驱动仍会先接管网卡，因此每次开机后需要拔插一次网卡，本应用会在登录时提醒您。您想使用哪一个？"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑"
           }
         }
       }
     },
-    "Use this driver": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utiliser ce pilote"
+    "Help and reporting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfe und Fehlerberichte"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diesen Treiber verwenden"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda e informes"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar este controlador"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide et signalement"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa questo driver"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiuto e segnalazioni"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このドライバを使う"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルプと報告"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "使用本驱动"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帮助与反馈"
           }
         }
       }
     },
-    "Use this driver instead…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utiliser ce pilote à la place…"
+    "Include this interface in driver check on login" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Schnittstelle in die Treiberprüfung bei der Anmeldung einbeziehen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stattdessen diesen Treiber verwenden…"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir esta interfaz en la comprobación del controlador al iniciar sesión"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar este controlador en su lugar…"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclure cette interface dans la vérification du pilote à la connexion"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa invece questo driver…"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includi questa interfaccia nella verifica del driver all’accesso"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "代わりにこのドライバを使う…"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン時のドライバ確認にこのインターフェイスを含める"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "改用本驱动…"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将此接口纳入登录时的驱动程序检查"
           }
         }
       }
     },
-    "This driver is not installed; macOS drives the card itself. Install it for jumbo frames (MTU up to 9000) or if the macOS driver gives you trouble.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce pilote n'est pas installé ; macOS gère la carte lui-même. Installez-le pour les trames jumbo (MTU jusqu'à 9000) ou si le pilote de macOS vous pose problème."
+    "Installation failed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation fehlgeschlagen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieser Treiber ist nicht installiert; macOS steuert die Karte selbst. Installieren Sie ihn für Jumbo-Frames (MTU bis 9000) oder wenn der Treiber von macOS Probleme macht."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error de instalación"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este controlador no está instalado; macOS gestiona la tarjeta por sí mismo. Instálelo para tramas jumbo (MTU hasta 9000) o si el controlador de macOS le da problemas."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec de l'installation"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Questo driver non è installato; macOS gestisce la scheda da solo. Installalo per i jumbo frame (MTU fino a 9000) o se il driver di macOS ti dà problemi."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installazione non riuscita"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このドライバはインストールされていません。カードは macOS が直接制御しています。ジャンボフレーム（MTU 最大 9000）が必要な場合や、macOS のドライバに問題がある場合にインストールしてください。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストールに失敗しました"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本驱动未安装，网卡由 macOS 自行驱动。如需巨型帧（MTU 最高 9000）或 macOS 驱动有问题，可安装本驱动。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装失败"
           }
         }
       }
     },
-    "The macOS driver takes the card at startup: unplug and replug the card after each boot to use this driver.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le pilote de macOS prend la carte au démarrage : débranchez et rebranchez la carte après chaque démarrage pour utiliser ce pilote."
+    "Installing…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird installiert …"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beim Start übernimmt der Treiber von macOS die Karte: Stecken Sie die Karte nach jedem Start ab und wieder an, um diesen Treiber zu verwenden."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalando…"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El controlador de macOS toma la tarjeta al arrancar: desconéctela y vuelva a conectarla tras cada arranque para usar este controlador."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation…"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All'avvio la scheda viene presa dal driver di macOS: scollegala e ricollegala dopo ogni avvio per usare questo driver."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installazione…"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "起動時には macOS のドライバがカードを取得します。このドライバを使うには、起動のたびにカードを抜き差ししてください。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール中…"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开机时 macOS 驱动会接管网卡：每次开机后请拔插一次网卡，以使用本驱动。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在安装…"
           }
         }
       }
     },
-    "Check at login and remind me": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifier à l'ouverture de session et me le rappeler"
+    "Interface unavailable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnittstelle nicht verfügbar"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bei der Anmeldung prüfen und mich erinnern"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interfaz no disponible"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprobar al iniciar sesión y recordármelo"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interface indisponible"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controlla all'accesso e ricordamelo"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interfaccia non disponibile"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ログイン時に確認して知らせる"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インターフェイスを利用できません"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "登录时检查并提醒我"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接口不可用"
           }
         }
       }
     },
-    "Connected via %@, held by the macOS driver. Unplug and replug the card to switch to this driver.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branchée en %@, tenue par le pilote de macOS. Débranchez et rebranchez la carte pour passer à ce pilote."
+    "IORegistry Path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IORegistry-Pfad"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbunden über %@, vom Treiber von macOS belegt. Stecken Sie die Karte ab und wieder an, um zu diesem Treiber zu wechseln."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta de IORegistry"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectada por %@, retenida por el controlador de macOS. Desconecte y vuelva a conectar la tarjeta para cambiar a este controlador."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chemin IORegistry"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collegata via %@, tenuta dal driver di macOS. Scollega e ricollega la scheda per passare a questo driver."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorso IORegistry"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ で接続、macOS のドライバが保持しています。このドライバに切り替えるにはカードを抜き差ししてください。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IORegistryパス"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通过 %@ 连接，当前由 macOS 驱动占用。请拔插一次网卡以切换到本驱动。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IORegistry 路径"
           }
         }
       }
     },
-    "RTL8127: unplug and replug the card": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127 : débranchez et rebranchez la carte"
+    "Launch at Login" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei der Anmeldung öffnen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127: Karte ab- und wieder anstecken"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir al iniciar sesión"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127: desconecte y vuelva a conectar la tarjeta"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir à la connexion"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127: scollega e ricollega la scheda"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri al login"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127：カードを抜き差ししてください"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン時に起動"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RTL8127：请拔插一次网卡"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时启动"
           }
         }
       }
     },
-    "The macOS driver took the card at startup. Unplug and replug it to use the RTL8127 driver.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le pilote de macOS a pris la carte au démarrage. Débranchez-la et rebranchez-la pour utiliser le pilote RTL8127."
+    "Link Options" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindungsoptionen"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Treiber von macOS hat die Karte beim Start übernommen. Stecken Sie sie ab und wieder an, um den RTL8127-Treiber zu verwenden."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de enlace"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El controlador de macOS tomó la tarjeta al arrancar. Desconéctela y vuelva a conectarla para usar el controlador RTL8127."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options de liaison"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All'avvio la scheda è stata presa dal driver di macOS. Scollegala e ricollegala per usare il driver RTL8127."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzioni del collegamento"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "起動時に macOS のドライバがカードを取得しました。RTL8127 ドライバを使うには、カードを抜き差ししてください。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクオプション"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开机时 macOS 驱动接管了网卡。请拔插一次网卡以使用 RTL8127 驱动。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链路选项"
+          }
+        }
+      }
+    },
+    "Link options unavailable." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindungsoptionen nicht verfügbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de enlace no disponibles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options de liaison indisponibles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opzioni del collegamento non disponibili."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクオプションを取得できません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法获取链路选项。"
+          }
+        }
+      }
+    },
+    "Link status appears once a driver is attached to a card." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Verbindungsstatus erscheint, sobald ein Treiber an eine Karte gebunden ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El estado del enlace aparece cuando un controlador está vinculado a una tarjeta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'état du lien apparaît dès qu'un pilote est rattaché à une carte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo stato del collegamento appare quando un driver è collegato a una scheda."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバがカードに接続されるとリンク状態が表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驱动连接到网卡后将显示链路状态。"
+          }
+        }
+      }
+    },
+    "Link up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung aktiv"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace activo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lien établi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegamento attivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンク確立"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链路已连接"
+          }
+        }
+      }
+    },
+    "Loads automatically whenever a supported card is connected." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird automatisch geladen, sobald eine unterstützte Karte angeschlossen ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se carga automáticamente cuando se conecta una tarjeta compatible."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se charge automatiquement dès qu'une carte compatible est branchée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si carica automaticamente quando viene collegata una scheda supportata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応カードを接続すると自動的に読み込まれます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接受支持的网卡时会自动加载。"
+          }
+        }
+      }
+    },
+    "macOS 27 and later include their own driver for Realtek RTL8125, RTL8126 and RTL8127 cards. This driver adds jumbo frames (MTU up to 9000) and can replace it. The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver. The app can remind you at login. Which driver do you want to use?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27 und neuer bringen einen eigenen Treiber für Realtek RTL8125-, RTL8126- und RTL8127-Karten mit. Dieser Treiber ergänzt Jumbo-Frames (MTU bis 9000) und kann ihn ersetzen. Der macOS-Treiber kann die Karte beim Start übernehmen. Trennen Sie in diesem Fall die Karte und schließen Sie sie erneut an, um diesen Treiber zu verwenden. Die App kann Sie bei der Anmeldung daran erinnern. Welchen Treiber möchten Sie verwenden?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27 y posteriores incluyen su propio controlador para las tarjetas Realtek RTL8125, RTL8126 y RTL8127. Este controlador añade tramas jumbo (MTU hasta 9000) y puede sustituirlo. El controlador de macOS puede tomar el control de la tarjeta al arrancar. Si ocurre, desconéctela y vuelva a conectarla para usar este controlador. La app puede recordárselo al iniciar sesión. ¿Qué controlador desea usar?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27 et ultérieur incluent leur propre pilote pour les cartes Realtek RTL8125, RTL8126 et RTL8127. Ce pilote ajoute les trames jumbo (MTU jusqu'à 9000) et peut le remplacer. Le pilote de macOS peut prendre en charge la carte au démarrage. Si cela se produit, débranchez et rebranchez la carte pour utiliser ce pilote. L’app peut vous le rappeler à l’ouverture de session. Quel pilote voulez-vous utiliser ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27 e successivi includono un proprio driver per le schede Realtek RTL8125, RTL8126 e RTL8127. Questo driver aggiunge i jumbo frame (MTU fino a 9000) e può sostituirlo. All’avvio il driver di macOS potrebbe prendere il controllo della scheda. In tal caso, scollegala e ricollegala per usare questo driver. L’app può ricordartelo all’accesso. Quale driver vuoi usare?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27 以降には Realtek RTL8125、RTL8126、RTL8127 カード用のドライバが標準で含まれています。このドライバはジャンボフレーム（MTU 最大 9000）に対応し、標準ドライバの代わりに使えます。起動時に macOS のドライバがカードを取得することがあります。その場合は、このドライバを使うためにカードを抜き差ししてください。このアプリはログイン時にお知らせできます。どちらのドライバを使いますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27 及更高版本自带 Realtek RTL8125、RTL8126 和 RTL8127 网卡的驱动。本驱动增加巨型帧支持（MTU 最高 9000），可以替代它。开机时，macOS 驱动可能会接管网卡。如果发生这种情况，请拔插网卡以使用本驱动。本应用可在登录时提醒您。您想使用哪个驱动？"
+          }
+        }
+      }
+    },
+    "macOS asks you to allow it once. In System Settings, turn on the switch next to **RTL8127App**, then come back here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS fragt einmalig um Erlaubnis. Aktiviere in den Systemeinstellungen den Schalter neben **RTL8127App** und komm dann hierher zurück."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS pide tu permiso una sola vez. En Ajustes del Sistema, activa el interruptor junto a **RTL8127App** y vuelve aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS demande votre accord une seule fois. Dans Réglages Système, activez l'interrupteur à côté de **RTL8127App**, puis revenez ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS chiede il permesso una sola volta. In Impostazioni di Sistema, attiva l'interruttore accanto a **RTL8127App**, poi torna qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS が一度だけ許可を求めます。システム設定で **RTL8127App** の横のスイッチをオンにして、ここに戻ってください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 只会询问一次。请在系统设置中打开 **RTL8127App** 旁边的开关，然后回到这里。"
+          }
+        }
+      }
+    },
+    "macOS includes a driver for this card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS enthält einen Treiber für diese Karte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS incluye un controlador para esta tarjeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS inclut un pilote pour cette carte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS include un driver per questa scheda"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS にこのカード用ドライバが含まれています"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 自带此网卡的驱动"
+          }
+        }
+      }
+    },
+    "macOS only installs drivers from apps located in the Applications folder." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS installiert Treiber nur aus Apps im Programme-Ordner."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS solo instala controladores desde apps situadas en la carpeta Aplicaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS n'installe les pilotes que depuis une app située dans le dossier Applications."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS installa i driver solo da app che si trovano nella cartella Applicazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS はアプリケーションフォルダ内のアプリからのみドライバをインストールします。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 只会从“应用程序”文件夹中的应用安装驱动。"
+          }
+        }
+      }
+    },
+    "Menu Bar Item" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüleistensymbol"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ítem de la barra de menús"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icône dans la barre des menus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elemento della barra dei menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバー項目"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏项目"
+          }
+        }
+      }
+    },
+    "Minimize" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrai"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "しまう"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最小化"
+          }
+        }
+      }
+    },
+    "Move this app to Applications" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschiebe diese App in den Programme-Ordner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mueve esta app a Aplicaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacez cette app dans Applications"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sposta questa app in Applicazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリをアプリケーションフォルダに移動してください"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请将此应用移到“应用程序”文件夹"
+          }
+        }
+      }
+    },
+    "Move to Applications" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Programme verschieben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a Aplicaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer dans Applications"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sposta in Applicazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリケーションに移動"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到“应用程序”"
+          }
+        }
+      }
+    },
+    "MTU %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MTU %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MTU %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MTU %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MTU %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MTU %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MTU %@"
+          }
+        }
+      }
+    },
+    "Named PCI Path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PCI-Pfad mit Gerätenamen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta PCI con nombres"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chemin PCI nommé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorso PCI con i nomi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前付きPCIパス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "带设备名称的 PCI 路径"
+          }
+        }
+      }
+    },
+    "Network" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzwerk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réseau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワーク"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络"
+          }
+        }
+      }
+    },
+    "No compatible interfaces" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine kompatiblen Schnittstellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay interfaces compatibles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune interface compatible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna interfaccia compatibile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応するインターフェイスがありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有兼容的接口"
+          }
+        }
+      }
+    },
+    "No driver is attached to %@. Open RTL8127App to check the driver status." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für %@ ist kein Treiber gebunden. Öffne RTL8127App, um den Treiberstatus zu prüfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún controlador asociado a %@. Abre RTL8127App para comprobar el estado del controlador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun pilote n’est associé à %@. Ouvrez RTL8127App pour vérifier l’état du pilote."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun driver è associato a %@. Apri RTL8127App per verificare lo stato del driver."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ にドライバが接続されていません。RTL8127App を開いてドライバの状態を確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 未绑定驱动程序。请打开 RTL8127App 查看驱动程序状态。"
+          }
+        }
+      }
+    },
+    "No link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verbindung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin enlace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de lien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun collegamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクなし"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无链路"
+          }
+        }
+      }
+    },
+    "No link options enabled." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verbindungsoptionen aktiviert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay opciones de enlace activadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune option de liaison activée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna opzione del collegamento attiva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効なリンクオプションはありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有启用链路选项。"
+          }
+        }
+      }
+    },
+    "Open System Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemeinstellungen öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes del Sistema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages Système"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni di Sistema"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定を開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开系统设置"
+          }
+        }
+      }
+    },
+    "PCI Bus Address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PCI-Busadresse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección del bus PCI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse du bus PCI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indirizzo bus PCI"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PCIバスアドレス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PCI 总线地址"
+          }
+        }
+      }
+    },
+    "PCI Path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PCI-Pfad"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta PCI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chemin PCI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorso PCI"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PCIパス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PCI 路径"
+          }
+        }
+      }
+    },
+    "Quit RTL8127App" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127App beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir de RTL8127App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter RTL8127App"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci da RTL8127App"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127Appを終了"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 RTL8127App"
+          }
+        }
+      }
+    },
+    "Remove Driver…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treiber entfernen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar el controlador…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer le pilote…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi driver…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバを削除…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除驱动…"
+          }
+        }
+      }
+    },
+    "Removing…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird entfernt…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimozione…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除中…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在移除…"
+          }
+        }
+      }
+    },
+    "Restart required" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neustart erforderlich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es necesario reiniciar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redémarrage nécessaire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavvio necessario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再起動が必要です"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要重新启动"
+          }
+        }
+      }
+    },
+    "Restart your Mac to finish applying the driver change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte den Mac neu, um die Treiberänderung abzuschließen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinicia el Mac para terminar de aplicar el cambio del controlador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redémarrez votre Mac pour terminer la modification du pilote."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavvia il Mac per completare la modifica del driver."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバの変更を完了するには Mac を再起動してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新启动 Mac 以完成驱动程序更改。"
+          }
+        }
+      }
+    },
+    "RTL8127 10GbE Driver" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127 10GbE-Treiber"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlador RTL8127 10GbE"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilote RTL8127 10GbE"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driver RTL8127 10GbE"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127 10GbE ドライバ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127 10GbE 驱动"
+          }
+        }
+      }
+    },
+    "RTL8127: no driver attached" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127: Kein Treiber gebunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127: ningún controlador asociado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127 : aucun pilote associé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127: nessun driver associato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127：ドライバが接続されていません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127：未绑定驱动程序"
+          }
+        }
+      }
+    },
+    "RTL8127: unplug and replug the card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127: Karte ab- und wieder anstecken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127: desconecte y vuelva a conectar la tarjeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127 : débranchez et rebranchez la carte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127: scollega e ricollega la scheda"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127：カードを抜き差ししてください"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127：请拔插一次网卡"
+          }
+        }
+      }
+    },
+    "Select a compatible interface or reconnect the selected adapter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine kompatible Schnittstelle aus oder verbinde den ausgewählten Adapter erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona una interfaz compatible o vuelve a conectar el adaptador seleccionado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez une interface compatible ou reconnectez l’adaptateur sélectionné."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona un’interfaccia compatibile o ricollega l’adattatore selezionato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "対応するインターフェイスを選択するか、選択したアダプターを接続し直してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择兼容的接口，或重新连接选中的适配器。"
+          }
+        }
+      }
+    },
+    "Select All" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles auswählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar todo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sélectionner"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona tutto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてを選択"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全选"
+          }
+        }
+      }
+    },
+    "Show RTL8127App" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127App anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar RTL8127App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher RTL8127App"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra RTL8127App"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127Appを表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 RTL8127App"
+          }
+        }
+      }
+    },
+    "The macOS driver may take the card at startup. If it does, unplug and replug the card to use this driver." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der macOS-Treiber kann die Karte beim Start übernehmen. Trennen Sie in diesem Fall die Karte und schließen Sie sie erneut an, um diesen Treiber zu verwenden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El controlador de macOS puede tomar el control de la tarjeta al arrancar. Si ocurre, desconéctela y vuelva a conectarla para usar este controlador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le pilote de macOS peut prendre en charge la carte au démarrage. Si cela se produit, débranchez et rebranchez la carte pour utiliser ce pilote."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All’avvio il driver di macOS potrebbe prendere il controllo della scheda. In tal caso, scollegala e ricollegala per usare questo driver."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動時に macOS のドライバがカードを取得することがあります。その場合は、このドライバを使うためにカードを抜き差ししてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开机时，macOS 驱动可能会接管网卡。如果发生这种情况，请拔插网卡以使用本驱动。"
+          }
+        }
+      }
+    },
+    "This driver is not installed; macOS drives the card itself. Install it for jumbo frames (MTU up to 9000) or if the macOS driver gives you trouble." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Treiber ist nicht installiert; macOS steuert die Karte selbst. Installieren Sie ihn für Jumbo-Frames (MTU bis 9000) oder wenn der Treiber von macOS Probleme macht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este controlador no está instalado; macOS gestiona la tarjeta por sí mismo. Instálelo para tramas jumbo (MTU hasta 9000) o si el controlador de macOS le da problemas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce pilote n'est pas installé ; macOS gère la carte lui-même. Installez-le pour les trames jumbo (MTU jusqu'à 9000) ou si le pilote de macOS vous pose problème."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo driver non è installato; macOS gestisce la scheda da solo. Installalo per i jumbo frame (MTU fino a 9000) o se il driver di macOS ti dà problemi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このドライバはインストールされていません。カードは macOS が直接制御しています。ジャンボフレーム（MTU 最大 9000）が必要な場合や、macOS のドライバに問題がある場合にインストールしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本驱动未安装，网卡由 macOS 自行驱动。如需巨型帧（MTU 最高 9000）或 macOS 驱动有问题，可安装本驱动。"
+          }
+        }
+      }
+    },
+    "This removes the driver and moves this app to the Trash." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dadurch wird der Treiber entfernt und diese App in den Papierkorb verschoben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto elimina el controlador y mueve esta app a la papelera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela supprime le pilote et place cette app dans la Corbeille."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa operazione rimuove il driver e sposta l’app nel Cestino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバを削除し、このアプリをゴミ箱に移動します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会移除驱动程序，并将此 App 移到废纸篓。"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試行"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        }
+      }
+    },
+    "Uninstall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deinstallieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desinstalar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désinstaller"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disinstalla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アンインストール"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卸载"
+          }
+        }
+      }
+    },
+    "Uninstall Completely…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollständig deinstallieren…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desinstalar por completo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désinstaller complètement…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disinstalla completamente…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全にアンインストール…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全卸载…"
+          }
+        }
+      }
+    },
+    "Uninstall the RTL8127 driver?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127-Treiber deinstallieren?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desinstalar el controlador RTL8127?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désinstaller le pilote RTL8127 ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disinstallare il driver RTL8127?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127 ドライバをアンインストールしますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要卸载 RTL8127 驱动吗？"
+          }
+        }
+      }
+    },
+    "Unplug and replug %@ to use the RTL8127 driver." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenne %@ und verbinde das Gerät erneut, um den RTL8127-Treiber zu verwenden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconecta y vuelve a conectar %@ para usar el controlador RTL8127."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Débranchez puis rebranchez %@ pour utiliser le pilote RTL8127."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scollega e ricollega %@ per usare il driver RTL8127."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RTL8127ドライバを使用するには、%@を取り外してから接続し直してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请拔下并重新连接 %@，以使用 RTL8127 驱动程序。"
+          }
+        }
+      }
+    },
+    "Use the macOS driver" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treiber von macOS verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el controlador de macOS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser le pilote de macOS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa il driver di macOS"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS のドライバを使う"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 macOS 驱动"
+          }
+        }
+      }
+    },
+    "Use this driver" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Treiber verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar este controlador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser ce pilote"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa questo driver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このドライバを使う"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用本驱动"
+          }
+        }
+      }
+    },
+    "Use this driver instead…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stattdessen diesen Treiber verwenden…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar este controlador en su lugar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser ce pilote à la place…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa invece questo driver…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代わりにこのドライバを使う…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用本驱动…"
+          }
+        }
+      }
+    },
+    "Using the macOS driver" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treiber von macOS wird verwendet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usando el controlador de macOS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilote de macOS utilisé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In uso il driver di macOS"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS のドライバを使用中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在使用 macOS 驱动"
+          }
+        }
+      }
+    },
+    "Vendor ID" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hersteller-ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID del fabricante"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID du fournisseur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID produttore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベンダーID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "厂商 ID"
+          }
+        }
+      }
+    },
+    "Window" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finestra"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウインドウ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窗口"
+          }
+        }
+      }
+    },
+    "Driver version mismatch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abweichende Treiberversion"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las versiones del controlador no coinciden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versions du pilote différentes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le versioni del driver non corrispondono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバのバージョンが一致しません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驱动程序版本不一致"
+          }
+        }
+      }
+    },
+    "Update the enabled extension to the version bundled with this app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere die aktivierte Erweiterung auf die in dieser App enthaltene Version."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiza la extensión activa a la versión incluida en esta app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettez à jour l’extension activée vers la version incluse dans cette app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna l’estensione attiva alla versione inclusa in questa app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効な拡張機能を、このアプリに含まれるバージョンに更新します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将已启用的扩展更新为此 App 随附的版本。"
+          }
+        }
+      }
+    },
+    "Enabled extension" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivierte Erweiterung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extensión activa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension activée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estensione attiva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効な拡張機能"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已启用的扩展"
+          }
+        }
+      }
+    },
+    "Bundled extension" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitgelieferte Erweiterung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extensión incluida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension incluse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estensione inclusa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ内の拡張機能"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 随附的扩展"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más tarde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più tardi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あとで"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        }
+      }
+    },
+    "Update Driver…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treiber aktualisieren …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar controlador…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour le pilote…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna driver…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドライバを更新…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新驱动程序…"
           }
         }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }
