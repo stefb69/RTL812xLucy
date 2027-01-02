@@ -87,6 +87,46 @@
         }
       }
     },
+    "After restarting, open this app and choose Uninstall Completely again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne nach dem Neustart diese App und wähle erneut „Vollständig deinstallieren“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras reiniciar, abre esta app y vuelve a seleccionar «Desinstalar por completo»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après le redémarrage, ouvrez cette app et choisissez de nouveau « Désinstaller complètement »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo il riavvio, apri questa app e scegli di nuovo «Disinstalla completamente»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再起動後、このアプリを開いて、もう一度「完全にアンインストール」を選択してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新启动后，打开此应用并再次选择“完全卸载”。"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "de" : {
