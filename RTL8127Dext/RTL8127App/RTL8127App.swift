@@ -72,10 +72,11 @@ struct DriverUpdate {
 
 @main
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     private let manager = DriverManager()
     private var mainWindow: NSWindow?
     private var mainWindowOpen = false
+    private var settingsWindow: NSWindow?
     private var statusItem: NSStatusItem?
     private var loginChecksPending = false
     private var updatePanel: NSPanel?
@@ -112,14 +113,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        !manager.menuBarMode && !loginChecksPending && updatePanel == nil
+        !manager.menuBarMode && !loginChecksPending && settingsWindow == nil && updatePanel == nil
     }
 
     func windowWillClose(_ notification: Notification) {
-        if let panel = notification.object as? NSPanel, panel === updatePanel {
+        guard let window = notification.object as? NSWindow else { return }
+        if window === updatePanel {
             updatePanel = nil
             quitIfIdle()
-        } else {
+        } else if window === settingsWindow {
+            settingsWindow = nil
+            quitIfIdle()
+        } else if window === mainWindow {
             mainWindowOpen = false
             manager.stopMonitoring()
             updatePresentation()
@@ -142,13 +147,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func quitIfIdle() {
-        if !loginChecksPending && !manager.menuBarMode && !mainWindowOpen && updatePanel == nil {
+        if !loginChecksPending && !manager.menuBarMode && !mainWindowOpen && settingsWindow == nil && updatePanel == nil {
             NSApp.terminate(nil)
         }
     }
 
     private func offerDriverUpdate(_ update: DriverUpdate) {
-        guard !offeredUpdate else { return }
+        guard manager.showDriverUpdatePanelAtStartup && !offeredUpdate else { return }
         offeredUpdate = true
         showDriverUpdate(update)
     }
@@ -189,11 +194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func presentMainWindow() {
         if mainWindow == nil {
-            let view = ContentView(manager: manager, setMenuBarMode: { [weak self] enabled in
-                guard let self else { return }
-                self.manager.menuBarMode = enabled
-                self.updatePresentation()
-            }, reviewDriverUpdate: { [weak self] update in
+            let view = ContentView(manager: manager, reviewDriverUpdate: { [weak self] update in
                 self?.showDriverUpdate(update)
             })
             let window = NSWindow(contentViewController: NSHostingController(rootView: view))
@@ -215,6 +216,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.activate()
     }
 
+    @objc private func showSettings() {
+        if settingsWindow == nil {
+            let view = AppSettingsView(manager: manager, setMenuBarMode: { [weak self] enabled in
+                guard let self else { return }
+                self.manager.menuBarMode = enabled
+                self.updatePresentation()
+            })
+            let controller = NSHostingController(rootView: view)
+            let window = NSWindow(contentViewController: controller)
+            window.title = String(localized: "Settings")
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.setContentSize(controller.view.fittingSize)
+            window.center()
+            window.delegate = self
+            settingsWindow = window
+        }
+        manager.refreshLaunchAtLogin()
+        NSApp.activate()
+        settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
     private func updatePresentation() {
         NSApp.setActivationPolicy(manager.menuBarMode && !mainWindowOpen ? .accessory : .regular)
         if manager.menuBarMode {
@@ -224,7 +247,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             icon?.isTemplate = true
             item.button?.image = icon
             item.button?.setAccessibilityLabel("RTL8127App")
-            item.menu = makeAppMenu()
+            let menu = makeAppMenu()
+            menu.delegate = self
+            item.menu = menu
             statusItem = item
         } else if let statusItem {
             NSStatusBar.system.removeStatusItem(statusItem)
@@ -232,16 +257,80 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        // Refresh the snapshot even when the main window is closed.
+        let cards = Hardware.scan()
+        menu.removeAllItems()
+        for card in cards {
+            addInterface(card, to: menu)
+            menu.addItem(.separator())
+        }
+        addAppMenuItems(to: menu)
+    }
+
+    private func addInterface(_ card: CardInfo, to menu: NSMenu) {
+        let heading = menu.addItem(withTitle: "\(card.displayName) - \(card.model)",
+                                   action: #selector(showInterface(_:)), keyEquivalent: "")
+        heading.target = self
+        heading.representedObject = card.id
+
+        let font = NSFont.menuFont(ofSize: 0)
+        let title = NSMutableAttributedString(string: heading.title, attributes: [.font: font])
+        title.addAttribute(.font, value: NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask),
+                           range: NSRange(location: 0, length: card.displayName.utf16.count))
+        heading.attributedTitle = title
+
+        let driver = card.driver ?? String(localized: "No driver attached")
+        addInterfaceDetail(driver, color: .labelColor, to: menu)
+
+        let link: String
+        switch card.linkUp {
+        case true?:  link = String(localized: "Link up")
+        case false?: link = String(localized: "No link")
+        case nil:    link = String(localized: "Link status unavailable")
+        }
+        let speed = card.linkUp == true ? card.speedMbps.map(linkSpeedText) : nil
+        addInterfaceDetail(speed.map { "\(link) - \($0)" } ?? link, color: .secondaryLabelColor, to: menu)
+    }
+
+    private func addInterfaceDetail(_ text: String, color: NSColor, to menu: NSMenu) {
+        let label = NSTextField(labelWithString: text)
+        label.font = NSFont.menuFont(ofSize: NSFont.smallSystemFontSize)
+        label.textColor = color
+        label.sizeToFit()
+        label.setFrameOrigin(NSPoint(x: 26, y: 1))
+
+        let view = NSView(frame: NSRect(x: 0, y: 0, width: label.frame.maxX + 12, height: label.frame.height + 2))
+        view.addSubview(label)
+
+        let item = NSMenuItem(title: text, action: nil, keyEquivalent: "")
+        item.view = view
+        menu.addItem(item)
+    }
+
+    @objc private func showInterface(_ item: NSMenuItem) {
+        guard let id = item.representedObject as? String else { return }
+        manager.selectedCardID = id
+        showMainWindow()
+    }
+
     private func makeAppMenu() -> NSMenu {
         let menu = NSMenu(title: "RTL8127App")
+        addAppMenuItems(to: menu)
+        return menu
+    }
+
+    private func addAppMenuItems(to menu: NSMenu) {
         let show = menu.addItem(withTitle: String(localized: "Show RTL8127App"),
                                 action: #selector(showMainWindow), keyEquivalent: "0")
         show.target = self
+        let settings = menu.addItem(withTitle: String(localized: "Settings…"),
+                                    action: #selector(showSettings), keyEquivalent: ",")
+        settings.target = self
         menu.addItem(.separator())
         let quit = menu.addItem(withTitle: String(localized: "Quit RTL8127App"),
                                 action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         quit.target = NSApp
-        return menu
     }
 
     private func configureMainMenu() {
@@ -322,6 +411,12 @@ struct CardInfo: Identifiable, Equatable {
 
     // AppleEthernetRL advertises IOPCIMatch 0x812410ec&0xfffcffff.
     var matchesAppleDriver: Bool { vendorID == 0x10ec && (0x8124...0x8127).contains(deviceID) }
+}
+
+private func linkSpeedText(_ mbps: Int) -> String {
+    guard mbps >= 1000 else { return String(localized: "\(mbps) Mbit/s") }
+    let gbps = (Double(mbps) / 1000).formatted(.number.precision(.fractionLength(0...3)))
+    return String(localized: "\(gbps) Gbit/s")
 }
 
 enum Hardware {
@@ -660,6 +755,10 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
     @Published var menuBarMode = UserDefaults.standard.bool(forKey: "menuBarMode") {
         didSet { UserDefaults.standard.set(menuBarMode, forKey: "menuBarMode") }
     }
+    @Published var showDriverUpdatePanelAtStartup =
+        UserDefaults.standard.object(forKey: "showDriverUpdatePanelAtStartup") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showDriverUpdatePanelAtStartup, forKey: "showDriverUpdatePanelAtStartup") }
+    }
     @Published var selectedCardID = UserDefaults.standard.string(forKey: "selectedCardID") {
         didSet { UserDefaults.standard.set(selectedCardID, forKey: "selectedCardID") }
     }
@@ -737,8 +836,12 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         }
     }
 
-    func startMonitoring() {
+    func refreshLaunchAtLogin() {
         launchAtLogin = (SMAppService.mainApp.status == .enabled)
+    }
+
+    func startMonitoring() {
+        refreshLaunchAtLogin()
         refreshHardware()
         guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
@@ -853,7 +956,7 @@ final class DriverManager: NSObject, ObservableObject, OSSystemExtensionRequestD
         } catch {
             NSLog("RTL8127App: login item %@ failed: %@", enabled ? "register" : "unregister", error.localizedDescription)
         }
-        launchAtLogin = (SMAppService.mainApp.status == .enabled)
+        refreshLaunchAtLogin()
         if enabled && launchAtLogin {
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         }
@@ -1099,10 +1202,10 @@ struct StatusRow<Detail: View>: View {
     let icon: String
     let color: Color
     let title: LocalizedStringKey
-    let titleSuffix: LocalizedStringKey?
+    let titleSuffix: String?
     let detail: Detail
 
-    init(icon: String, color: Color, title: LocalizedStringKey, titleSuffix: LocalizedStringKey? = nil,
+    init(icon: String, color: Color, title: LocalizedStringKey, titleSuffix: String? = nil,
          @ViewBuilder detail: () -> Detail) {
         self.icon = icon
         self.color = color
@@ -1122,7 +1225,7 @@ struct StatusRow<Detail: View>: View {
                     Text(title)
                     if let titleSuffix {
                         Text(verbatim: "-").accessibilityHidden(true)
-                        Text(titleSuffix)
+                        Text(verbatim: titleSuffix)
                     }
                 }
                 .font(.headline)
@@ -1134,9 +1237,43 @@ struct StatusRow<Detail: View>: View {
     }
 }
 
-struct ContentView: View {
+private struct AppSettingsView: View {
     @ObservedObject var manager: DriverManager
     let setMenuBarMode: (Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            settingsSwitch("Launch at Login", isOn: Binding(
+                get: { manager.launchAtLogin },
+                set: { manager.setLaunchAtLogin($0) }
+            ))
+            settingsSwitch("Menu Bar Item", isOn: Binding(
+                get: { manager.menuBarMode },
+                set: setMenuBarMode
+            ))
+            settingsSwitch("Prompt for Driver Updates on Startup", isOn: $manager.showDriverUpdatePanelAtStartup)
+            Divider()
+            Link("Help and reporting", destination: URL(string: "https://github.com/stefb69/RTL812xLucy")!)
+                .font(.footnote)
+        }
+        .toggleStyle(.switch)
+        .frame(width: 380, alignment: .leading)
+        .padding(20)
+    }
+
+    private func settingsSwitch(_ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
+        HStack {
+            Text(title)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+            Spacer(minLength: 8)
+            Toggle(title, isOn: isOn).labelsHidden()
+        }
+    }
+}
+
+struct ContentView: View {
+    @ObservedObject var manager: DriverManager
     let reviewDriverUpdate: (DriverUpdate) -> Void
     @State private var confirmUninstall = false
     @State private var detailsExpanded = false
@@ -1162,22 +1299,6 @@ struct ContentView: View {
                         }
                     }
                 }
-                Divider()
-                VStack(alignment: .leading, spacing: 10) {
-                    sidebarSwitch("Launch at Login", isOn: Binding(
-                        get: { manager.launchAtLogin },
-                        set: { manager.setLaunchAtLogin($0) }
-                    ))
-                    sidebarSwitch("Menu Bar Item", isOn: Binding(
-                        get: { manager.menuBarMode },
-                        set: setMenuBarMode
-                    ))
-                    Link("Help and reporting", destination: URL(string: "https://github.com/stefb69/RTL812xLucy")!)
-                        .font(.footnote)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .toggleStyle(.switch)
-                .padding(14)
             }
             .navigationSplitViewColumnWidth(min: 200, ideal: 240)
         } detail: {
@@ -1213,14 +1334,6 @@ struct ContentView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This removes the driver and moves this app to the Trash.")
-        }
-    }
-
-    private func sidebarSwitch(_ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
-        HStack {
-            Text(title).accessibilityHidden(true)
-            Spacer(minLength: 8)
-            Toggle(title, isOn: isOn).labelsHidden()
         }
     }
 
@@ -1386,7 +1499,7 @@ struct ContentView: View {
             StatusRow(icon: up == false ? "network.slash" : "network",
                       color: up == true ? .green : (up == false ? .orange : .secondary),
                       title: up == true ? "Link up" : (up == false ? "No link" : "Network"),
-                      titleSuffix: speed.map(speedText)) {
+                      titleSuffix: speed.map(linkSpeedText)) {
                 VStack(alignment: .leading, spacing: 4) {
                     if let mtu = card.mtu {
                         Text("MTU \(String(mtu))").bold()
@@ -1441,12 +1554,6 @@ struct ContentView: View {
         if let name = card.interface { Text(name).textSelection(.enabled) }
         if let mac = card.macAddress { Text(mac).monospaced().textSelection(.enabled) }
         if let ip = card.ipv4 { Text(ip).monospaced().textSelection(.enabled) }
-    }
-
-    private func speedText(_ mbps: Int) -> LocalizedStringKey {
-        guard mbps >= 1000 else { return "\(mbps) Mbit/s" }
-        let gbps = (Double(mbps) / 1000).formatted(.number.precision(.fractionLength(0...3)))
-        return "\(gbps) Gbit/s"
     }
 }
 
