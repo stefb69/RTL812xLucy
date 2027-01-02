@@ -55,6 +55,7 @@
 
 #include "RTL8127Driver.h"
 #include "RTL8127TxBuffer.h"
+#include "RTL8127SoftwareTso.h"
 
 #define Log(fmt, ...) os_log(OS_LOG_DEFAULT, "RTL8127Dext: " fmt, ##__VA_ARGS__)
 
@@ -73,6 +74,7 @@ struct RtlDextRxDesc {
 };
 
 #define kTxDescSize (kNumTxDesc * sizeof(struct RtlDextTxDesc))
+#define kTxHeaderSize (kNumTxDesc * RTL8127TsoPlan::kHeaderSlotSize)
 #define kRxDescSize (kNumRxDesc * sizeof(struct RtlDextRxDesc))
 #define kStatSize   PAGE_SIZE
 
@@ -181,6 +183,7 @@ struct RTL8127Driver_IVars {
 
     /* Datapath counters, logged every 5 s while the interface is enabled. */
     uint64_t txSubmitted, txCompleted, txDroppedFifo, txBytes, txTso, txPartial, txPartialFail;
+    uint64_t txSoftwareTso, txSoftwareTsoFrames, txSoftwareTsoInvalid;
     uint64_t rxDelivered, rxErrors, rxDroppedFifo, rxRefillShort;
     uint64_t isrCount, isrRx, isrTx, isrTimer, isrLink;
     uint64_t rxStallIsrSample, rxStallDeliveredSample, rxStallRecoveries, linkGlitches;
@@ -238,6 +241,7 @@ struct RTL8127Driver_IVars {
 
     /* Producer/consumer hand-off between interrupt and queue actions. */
     PacketFifo txDoneFifo[kNumTxQueues];
+    PacketFifo txRejectedFifo[kNumTxQueues];  // TX submissions rejected on framework threads
     PacketFifo rxDoneFifo;
     PacketFifo rxFreeFifo;
 
@@ -547,6 +551,75 @@ static inline uint32_t txQueueIndex(RTL8127Driver_IVars *iv, IOUserNetworkPacket
 
 #pragma mark - NDK queue actions
 
+static inline void txWriteDescriptor(RTL8127Driver_IVars *iv, uint32_t index,
+                                     uint64_t iova, uint32_t opts1, uint32_t opts2)
+{
+    if (index == kTxLastDesc)
+        opts1 |= RingEnd;
+    volatile RtlDextTxDesc *desc = &iv->txRing[index];
+    desc->addr = OSSwapHostToLittleInt64(iova);
+    desc->opts2 = OSSwapHostToLittleInt32(opts2);
+    desc->opts1 = OSSwapHostToLittleInt32(opts1);
+}
+
+static void txSubmitSoftwareTso(RTL8127Driver_IVars *iv, IOUserNetworkPacket *pkt,
+                                uint32_t qidx, const RTL8127TxBufferView &data,
+                                const RTL8127TsoPlan &plan, uint32_t bytes)
+{
+    RTL8127Hw *hw = iv->hw;
+    const uint32_t first = hw->txNextDescIndex;
+    uint32_t index = first;
+    uint8_t *headers = (uint8_t *)iv->txRing + kTxDescSize;
+    const uint64_t headerIova = hw->txPhyAddr + kTxDescSize;
+    const uint32_t opts2 = plan.ipv4 ? (TxIPCS_C | TxTCPCS_C)
+        : (TxTCPCS_C | TxIPV6F_C | (plan.tcpOffset << TCPHO_SHIFT));
+
+    for (uint32_t i = 0, offset = 0; i < plan.segmentCount; i++) {
+        const uint32_t remaining = plan.payloadLength - offset;
+        const uint32_t length = remaining < plan.segmentSize ? remaining : plan.segmentSize;
+        const uint32_t slot = index * RTL8127TsoPlan::kHeaderSlotSize;
+        rtl8127BuildTsoHeader(headers + slot, data.frame, plan, i, offset, length);
+
+        iv->txPkt[index] = nullptr;
+        txWriteDescriptor(iv, index, headerIova + slot,
+                          plan.headerLength | FirstFrag | (i ? DescOwn : 0), opts2);
+        index = (index + 1) & kTxDescMask;
+
+        // Return the original NDK packet only when the final payload descriptor closes.
+        const bool last = i + 1 == plan.segmentCount;
+        iv->txPkt[index] = last ? pkt : nullptr;
+        if (last) {
+            iv->txPktQueue[index] = (uint8_t)qidx;
+            iv->txPktLen[index] = bytes;
+        }
+        txWriteDescriptor(iv, index, data.iova + plan.headerLength + offset,
+                          length | LastFrag | DescOwn, opts2);
+        index = (index + 1) & kTxDescMask;
+        offset += length;
+    }
+
+    __atomic_fetch_add(&iv->txInflightBytes, (SInt64)bytes, __ATOMIC_ACQ_REL);
+    const uint32_t descriptors = plan.segmentCount * 2;
+    hw->txNextDescIndex = index;
+    hw->txTailPtr0 += descriptors;
+    OSAddAtomic(-(SInt32)descriptors, &hw->txNumFreeDesc);
+    wmb();
+    const uint32_t opts1 = plan.headerLength | FirstFrag | DescOwn | (first == kTxLastDesc ? RingEnd : 0);
+    iv->txRing[first].opts1 = OSSwapHostToLittleInt32(opts1);
+
+    iv->txSoftwareTso++;
+    iv->txSoftwareTsoFrames += plan.segmentCount;
+    iv->txSubmitted++;
+    iv->txBytes += plan.headerLength + plan.payloadLength;
+}
+
+static void txRejectPacket(RTL8127Driver_IVars *iv, IOUserNetworkPacket *pkt, uint32_t qidx)
+{
+    pkt->setCompletionStatus(kIOReturnBadArgument);
+    if (!fifoPush(&iv->txRejectedFifo[qidx], pkt))
+        iv->txPool->deallocatePacket(pkt);
+}
+
 /*
  * TX submission: the framework hands us packets to transmit. Runs on a
  * framework thread; only touches producer-side TX state.
@@ -563,6 +636,7 @@ static uint32_t txDequeueAction(OSObject *target,
     struct rtl8125_private *tp = &hw->linuxData;
     uint32_t accepted = 0;
     uint32_t qidx = txQueueIndex(iv, queue);
+    bool rejected = false;
 
     IOLockLock(iv->txLock);
     uint64_t submittedBefore = iv->txSubmitted;
@@ -595,9 +669,10 @@ static uint32_t txDequeueAction(OSObject *target,
         RTL8127TxBufferView data;
         uint32_t cmd = 0, opts1, opts2 = 0;
         uint32_t index;
+        const SInt32 freeDesc = __atomic_load_n(&hw->txNumFreeDesc, __ATOMIC_ACQUIRE);
+        const SInt64 inflightBytes = __atomic_load_n(&iv->txInflightBytes, __ATOMIC_ACQUIRE);
 
-        if (__atomic_load_n(&hw->txNumFreeDesc, __ATOMIC_ACQUIRE) <= 2 ||
-            __atomic_load_n(&iv->txInflightBytes, __ATOMIC_ACQUIRE) >= (SInt64)kTxInflightBytesLimit) {
+        if (freeDesc <= 2 || inflightBytes >= (SInt64)kTxInflightBytesLimit) {
             iv->txNoSpaceCalls++;
             iv->txNoSpacePackets += packetCount - i;
             break;
@@ -609,9 +684,8 @@ static uint32_t txDequeueAction(OSObject *target,
             !rtl8127TxBufferView(pkt->getDataVirtualAddress(), pkt->getDataIOVirtualAddress(),
                                 dataOffset, len, kTxBufferSize, data)) {
             iv->txBadLen++;
-            pkt->setCompletionStatus(kIOReturnBadArgument);
-            if (!fifoPush(&iv->txDoneFifo[qidx], pkt))
-                iv->txPool->deallocatePacket(pkt);
+            txRejectPacket(iv, pkt, qidx);
+            rejected = true;
             accepted++;
             continue;
         }
@@ -639,14 +713,36 @@ static uint32_t txDequeueAction(OSObject *target,
         IOUserNetworkPacketTSOFlags tso = 0;
         pkt->getTSOInfo(&mss, &tso);
 
+        const uint32_t mtu = hw->mtu;
         bool tso4 = (tso & kIOUserNetworkPacketTSOIPV4) != 0;
         if (iv->tsoEnabled && (tso4 || (tso & kIOUserNetworkPacketTSOIPV6)) &&
-            (len - kMacHdrLen > hw->mtu || tsoPayloadExceedsMSS(frame, len, mss, tso4))) {
-            uint32_t tcpOff;
-            uint32_t segsz = mss;
+            (len - kMacHdrLen > mtu || tsoPayloadExceedsMSS(frame, len, mss, tso4))) {
+            if (mss > MSS_MAX) {
+                RTL8127TsoPlan plan;
+                if (!rtl8127PlanSoftwareTso(frame, len, mtu, mss, tso4, plan) ||
+                    plan.segmentCount > (kNumTxDesc - 2) / 2) {
+                    iv->txSoftwareTsoInvalid++;
+                    txRejectPacket(iv, pkt, qidx);
+                    rejected = true;
+                    accepted++;
+                    continue;
+                }
 
-            if (segsz == 0 || segsz > MSS_MAX)
-                segsz = MSS_MAX;
+                // Reserve the entire batch or leave the original packet queued for retry.
+                const uint32_t bytes = plan.payloadLength + plan.segmentCount * plan.headerLength;
+                if ((uint32_t)freeDesc < plan.segmentCount * 2 + 2 ||
+                    inflightBytes + bytes > (SInt64)kTxInflightBytesLimit) {
+                    iv->txNoSpaceCalls++;
+                    iv->txNoSpacePackets += packetCount - i;
+                    break;
+                }
+                txSubmitSoftwareTso(iv, pkt, qidx, data, plan, bytes);
+                accepted++;
+                continue;
+            }
+
+            uint32_t tcpOff;
+            const uint32_t segsz = mss ? mss : MSS_MAX;
 
             if (tso4) {
                 tcpOff = prepareTSO4(frame);
@@ -679,19 +775,13 @@ static uint32_t txDequeueAction(OSObject *target,
         }
 
         index = hw->txNextDescIndex;
-        volatile RtlDextTxDesc *desc = &iv->txRing[index];
-
         opts1 = ((len & kTxDescLenMask) | cmd | FirstFrag | LastFrag);
-        if (index == kTxLastDesc)
-            opts1 |= RingEnd;
 
         iv->txPkt[index] = pkt;
         iv->txPktQueue[index] = (uint8_t)qidx;
         iv->txPktLen[index] = len;
         __atomic_fetch_add(&iv->txInflightBytes, (SInt64)len, __ATOMIC_ACQ_REL);
-        desc->addr = OSSwapHostToLittleInt64(iova);
-        desc->opts2 = OSSwapHostToLittleInt32(opts2);
-        desc->opts1 = OSSwapHostToLittleInt32(opts1 | DescOwn);
+        txWriteDescriptor(iv, index, iova, opts1 | DescOwn, opts2);
 
         iv->txSubmitted++;
         iv->txBytes += len;
@@ -711,7 +801,8 @@ static uint32_t txDequeueAction(OSObject *target,
         if (iv->txDebugLogged < 4) {
             iv->txDebugLogged++;
             Log("tx#%llu idx %u len %u opts1 0x%08x opts2 0x%08x iova 0x%llx tail %u",
-                iv->txSubmitted, index, len, opts1 | DescOwn, opts2, iova, hw->txTailPtr0 + 1);
+                iv->txSubmitted, index, len, opts1 | DescOwn | (index == kTxLastDesc ? RingEnd : 0),
+                opts2, iova, hw->txTailPtr0 + 1);
         }
 
         hw->txNextDescIndex = (index + 1) & kTxDescMask;
@@ -728,6 +819,8 @@ static uint32_t txDequeueAction(OSObject *target,
         hw->rtl812xDoorbell(tp, hw->txTailPtr0);
     }
     IOLockUnlock(iv->txLock);
+    if (rejected)
+        iv->txCompQueues[qidx]->requestEnqueue();
     return accepted;
 }
 
@@ -768,6 +861,8 @@ static uint32_t txEnqueueAction(OSObject *target,
 
     while (count < arrayCapacity) {
         IOUserNetworkPacket *pkt = fifoPop(&iv->txDoneFifo[qidx]);
+        if (!pkt)
+            pkt = fifoPop(&iv->txRejectedFifo[qidx]);
         if (!pkt)
             break;
         packets[count++] = pkt;
@@ -1257,7 +1352,7 @@ void IMPL(RTL8127Driver, StatsTimerOccurred)
         struct {
             uint64_t calls[kNumTxQueues], packets[kNumTxQueues], badLen, nonempty;
             uint64_t noLinkCalls, noLinkPackets, noSpaceCalls, noSpacePackets, offset;
-            uint64_t submitted, bytes, tso;
+            uint64_t submitted, bytes, tso, softwareTso, softwareTsoFrames, softwareTsoInvalid;
         } txq;
         IOLockLock(iv->txLock);
         memcpy(txq.calls, iv->txDequeueCalls, sizeof(txq.calls));
@@ -1267,11 +1362,16 @@ void IMPL(RTL8127Driver, StatsTimerOccurred)
         txq.noSpaceCalls = iv->txNoSpaceCalls; txq.noSpacePackets = iv->txNoSpacePackets;
         txq.offset = iv->txNonzeroDataOffset;
         txq.submitted = iv->txSubmitted; txq.bytes = iv->txBytes; txq.tso = iv->txTso;
+        txq.softwareTso = iv->txSoftwareTso;
+        txq.softwareTsoFrames = iv->txSoftwareTsoFrames;
+        txq.softwareTsoInvalid = iv->txSoftwareTsoInvalid;
         IOLockUnlock(iv->txLock);
         Log("txq: calls %llu/%llu/%llu/%llu pkts %llu/%llu/%llu/%llu badlen %llu nonempty %llu | refused link calls %llu pkts %llu space calls %llu pkts %llu | offered offset-nonzero %llu",
             txq.calls[0], txq.calls[1], txq.calls[2], txq.calls[3],
             txq.packets[0], txq.packets[1], txq.packets[2], txq.packets[3], txq.badLen, txq.nonempty,
             txq.noLinkCalls, txq.noLinkPackets, txq.noSpaceCalls, txq.noSpacePackets, txq.offset);
+        Log("tx software TSO: batches %llu frames %llu invalid %llu",
+            txq.softwareTso, txq.softwareTsoFrames, txq.softwareTsoInvalid);
         uint64_t completionCalls[kNumTxQueues], completionPackets[kNumTxQueues];
         int32_t depths[kNumTxQueues];
         for (uint32_t i = 0; i < kNumTxQueues; i++) {
@@ -1426,8 +1526,8 @@ kern_return_t IMPL(RTL8127Driver, Start)
         hw->currMacAddr.bytes[0], hw->currMacAddr.bytes[1], hw->currMacAddr.bytes[2],
         hw->currMacAddr.bytes[3], hw->currMacAddr.bytes[4], hw->currMacAddr.bytes[5]);
 
-    /* Descriptor rings + tally block, DMA-mapped for the device. */
-    ret = allocDmaBuffer(this, ivars->pciDevice, kTxDescSize,
+    /* Put software TSO headers after the TX ring in the same DMA mapping. */
+    ret = allocDmaBuffer(this, ivars->pciDevice, kTxDescSize + kTxHeaderSize,
                          &ivars->txRingMd, &ivars->txRingDma, &virt, &iova);
     if (ret != kIOReturnSuccess) {
         Log("tx ring alloc failed: 0x%x", ret);
@@ -1772,8 +1872,10 @@ IOReturn RTL8127Driver::setInterfaceEnable(bool enable)
         iv->interfaceEnabled = false;
         iv->linkUp = false;
 
+        IOLockLock(iv->txLock);
         hw->rtl812xDisable();
         txRingReclaim(this, true);
+        IOLockUnlock(iv->txLock);
 
         for (uint32_t i = 0; i < kNumTxQueues; i++) {
             if (iv->txSubQueues[i])  { iv->txSubQueues[i]->setEnable(false); iv->txSubQueues[i]->purgePackets(); }
