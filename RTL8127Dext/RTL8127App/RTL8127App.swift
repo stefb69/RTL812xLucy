@@ -494,7 +494,10 @@ enum Hardware {
             if property(dev, "IOPCITunnelled") as? Bool == true { info.location = "Thunderbolt" }
             walk(dev, into: &info)
             if let ifname = info.interface {
-                (info.mtu, info.linkOptions) = linkSettings(of: ifname)
+                let settings = linkSettings(of: ifname, needsSpeed: info.linkUp == true && info.speedMbps == nil)
+                info.mtu = settings.mtu
+                info.linkOptions = settings.options
+                if let speed = settings.speedMbps { info.speedMbps = speed }
                 (info.macAddress, info.ipv4) = addresses(of: ifname)
                 if info.macAddress == nil {
                     if hardwareAddresses == nil { hardwareAddresses = hardwareMACAddresses() }
@@ -639,21 +642,27 @@ enum Hardware {
         (0x08000, "LRO_NUM_SEG")
     ]
 
-    private static func linkSettings(of ifname: String) -> (mtu: Int?, options: [String]?) {
-        guard ifname.utf8.count < Int(IFNAMSIZ) else { return (nil, nil) }
+    // Swift cannot import the _IOWR expressions for interface requests.
+    private static func interfaceIOCTL(_ number: UInt, size: Int) -> UInt {
+        UInt(IOC_INOUT) | (UInt(size) << 16) | (UInt(UInt8(ascii: "i")) << 8) | number
+    }
+
+    private static func linkSettings(of ifname: String, needsSpeed: Bool)
+        -> (mtu: Int?, options: [String]?, speedMbps: Int?) {
+        guard ifname.utf8.count < Int(IFNAMSIZ) else { return (nil, nil, nil) }
         let fd = socket(AF_INET, SOCK_DGRAM, 0)
-        guard fd >= 0 else { return (nil, nil) }
+        guard fd >= 0 else { return (nil, nil, nil) }
         defer { close(fd) }
 
         var request = ifreq()
         _ = withUnsafeMutableBytes(of: &request.ifr_name) {
             strlcpy($0.baseAddress!.assumingMemoryBound(to: CChar.self), ifname, $0.count)
         }
-        // Swift cannot import the _IOWR macros for SIOCGIFMTU and SIOCGIFCAP.
-        let interfaceIOCTL = UInt(IOC_INOUT) | (UInt(MemoryLayout<ifreq>.size) << 16)
-            | (UInt(UInt8(ascii: "i")) << 8)
-        let mtu = ioctl(fd, interfaceIOCTL | 51, &request) == 0 ? Int(request.ifr_ifru.ifru_mtu) : nil
-        guard ioctl(fd, interfaceIOCTL | 91, &request) == 0 else { return (mtu, nil) }
+        let speed = needsSpeed ? activeMediaSpeed(of: ifname, fd: fd) : nil
+        let mtuRequest = interfaceIOCTL(51, size: MemoryLayout<ifreq>.size)  // SIOCGIFMTU
+        let capRequest = interfaceIOCTL(91, size: MemoryLayout<ifreq>.size)  // SIOCGIFCAP
+        let mtu = ioctl(fd, mtuRequest, &request) == 0 ? Int(request.ifr_ifru.ifru_mtu) : nil
+        guard ioctl(fd, capRequest, &request) == 0 else { return (mtu, nil, speed) }
 
         // ifru_cap[1] contains enabled flags; ifru_cap[0] contains supported flags.
         let enabled = request.ifr_ifru.ifru_cap.1
@@ -661,7 +670,44 @@ enum Hardware {
         let knownMask = linkOptionNames.reduce(Int32(0)) { $0 | $1.mask }
         let unknown = UInt32(bitPattern: enabled & ~knownMask)
         if unknown != 0 { options.append(String(format: "0x%X", unknown)) }
-        return (mtu, options)
+        return (mtu, options, speed)
+    }
+
+    private static func activeMediaSpeed(of ifname: String, fd: Int32) -> Int? {
+        // IOSkywalkLegacyEthernet can publish a valid link with IOLinkSpeed == 0.
+        var media = ifmediareq()
+        _ = withUnsafeMutableBytes(of: &media.ifm_name) {
+            strlcpy($0.baseAddress!.assumingMemoryBound(to: CChar.self), ifname, $0.count)
+        }
+        let request = interfaceIOCTL(72, size: MemoryLayout<ifmediareq>.size)  // SIOCGIFXMEDIA
+        guard ioctl(fd, request, &media) == 0 else { return nil }
+        return ethernetSpeed(status: media.ifm_status, active: media.ifm_active)
+    }
+
+    private static func ethernetSpeed(status: Int32, active: Int32) -> Int? {
+        let linkFlags = IFM_AVALID | IFM_ACTIVE
+        guard status & linkFlags == linkFlags, active & IFM_NMASK == IFM_ETHER else { return nil }
+
+        // Swift cannot import IFM_X subtype constants. Decode the extended values
+        // to the subtype numbers used in net/if_media.h.
+        let subtype = (active & IFM_TMASK_COMPAT) | ((active & IFM_TMASK_EXT) >> IFM_TMASK_EXT_SHIFT)
+        switch subtype {
+        case IFM_10_T, IFM_10_STP, IFM_10_FL:
+            return 10
+        case IFM_100_TX, IFM_100_FX, IFM_100_T4, IFM_100_T2, 52:  // IFM_100_T
+            return 100
+        case IFM_1000_T, IFM_1000_SX, IFM_1000_LX, IFM_1000_CX, IFM_1000_KX, IFM_1000_CX_SGMII, 41:  // IFM_1000_SGMII
+            return 1000
+        case IFM_2500_T, 32, 36, 63:  // SX, KX, X
+            return 2500
+        case IFM_5000_T, 64, 69, 70:  // KR, KR-S, KR1
+            return 5000
+        case IFM_10G_T, IFM_10G_SR, IFM_10G_LR, IFM_10G_CX4, IFM_10G_KX4, IFM_10G_KR, IFM_10G_CR1, IFM_10G_ER,
+             33, 34, 35, 42, 59:  // Twinax, Twinax Long, LRM, SFI, AOC
+            return 10000
+        default:
+            return nil
+        }
     }
 
     private static func addresses(of ifname: String) -> (mac: String?, ipv4: String?) {
